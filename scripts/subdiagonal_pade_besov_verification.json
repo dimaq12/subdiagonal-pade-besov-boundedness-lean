@@ -1,0 +1,2568 @@
+{
+ "title": "Verification stand for the subdiagonal Pade approximants of exp(-z): exact identities, zero and pole location, the analytic Besov algebra norm on the right half-plane, and the Hille-Phillips algebra norm",
+ "conventions": {
+  "pade_numerator": "P_{p,q}(z) = sum_{j=0}^{p} C(p,j) (p+q-j)! (-z)^j / (p+q)!",
+  "pade_denominator": "Q_{p,q}(z) = P_{q,p}(-z)",
+  "approximant": "r_{[n,n+k]} = P_{n,n+k}/Q_{n,n+k}",
+  "normalisation": "P_{p,q}(0) = Q_{p,q}(0) = 1 and P_{p,q} - exp(-z) Q_{p,q} = O(z^{p+q+1})",
+  "wronskian_constant": "w_{p,q} = (-1)^p p! q!/((p+q)!)^2, so that P'Q - PQ' + PQ = w_{p,q} z^{p+q}",
+  "besov_norm": "||f||_B = sup_{Re z > 0}|f(z)| + int_0^oo sup_y |f'(x+iy)| dx",
+  "hille_phillips_norm": "total variation of the measure whose Laplace transform is r; for k >= 1 this is the L^1(0,oo) norm of the inverse Laplace transform"
+ },
+ "estimate_kind_glossary": {
+  "exact": "obtained in exact rational arithmetic",
+  "lower_estimate": "the true value is greater than or equal to the reported number",
+  "upper_estimate": "the true value is less than or equal to the reported number",
+  "two_sided": "a quadrature or root finding value with error of either sign; a companion lower estimate is reported where one is available"
+ },
+ "determinism": {
+  "pseudo_random_seed": 20240321,
+  "randomness_used_only_in": "the family for the Blaschke-type product inequality",
+  "everything_else": "deterministic apart from the recorded timings; repeated runs on one machine reproduce this file byte for byte outside the timings, and across machines the double precision reductions may differ in their last bit"
+ },
+ "environment": {
+  "python_major_minor": "3.12",
+  "numpy": "2.2.6",
+  "mpmath": "1.3.0",
+  "scipy": "1.16.2",
+  "threads": "single threaded"
+ },
+ "summary": {
+  "correctness_checks_passed": 25,
+  "correctness_checks_total": 25,
+  "all_correctness_checks_passed": true,
+  "observations_recorded": 11
+ },
+ "correctness_checks": [
+  {
+   "id": "P_at_zero_is_one",
+   "statement": "P_{p,q}(0) = 1 for 0 <= p,q <= 8",
+   "arithmetic": "exact",
+   "status": "pass",
+   "detail": {
+    "pairs_checked": 81,
+    "failures": []
+   }
+  },
+  {
+   "id": "pade_order",
+   "statement": "P_{p,q}(z) - exp(-z) Q_{p,q}(z) = O(z^{p+q+1}), 0 <= p,q <= 7",
+   "arithmetic": "exact",
+   "status": "pass",
+   "detail": {
+    "failures": []
+   }
+  },
+  {
+   "id": "pade_error_constant",
+   "statement": "exp(-z) - r_{[p,q]}(z) = (-1)^{p+1} p! q! z^{p+q+1} / ((p+q)! (p+q+1)!) + O(z^{p+q+2}), 0 <= p,q <= 7",
+   "arithmetic": "exact",
+   "status": "pass",
+   "detail": {
+    "failures": []
+   }
+  },
+  {
+   "id": "index_shift_recurrence_first",
+   "statement": "Ptilde_{p,q+1} = (p+q+1) Ptilde_{p,q} - z Ptilde'_{p,q}, 0 <= p,q <= 8",
+   "arithmetic": "exact",
+   "status": "pass",
+   "detail": {
+    "failures": []
+   }
+  },
+  {
+   "id": "index_shift_recurrence_second",
+   "statement": "Ptilde_{p+1,q} = (p+q+1-z) Ptilde_{p,q} - z Ptilde'_{p,q}, 0 <= p,q <= 8",
+   "arithmetic": "exact",
+   "status": "pass",
+   "detail": {
+    "failures": []
+   }
+  },
+  {
+   "id": "leading_coefficients",
+   "statement": "lead P_{p,q} = (-1)^p q!/(p+q)! and lead Q_{p,q} = p!/(p+q)!, 0 <= p,q <= 8",
+   "arithmetic": "exact",
+   "status": "pass",
+   "detail": {
+    "failures": []
+   }
+  },
+  {
+   "id": "derivative_at_origin",
+   "statement": "r'_{[p,q]}(0) = -1 for 1 <= p,q <= 8",
+   "arithmetic": "exact",
+   "status": "pass",
+   "detail": {
+    "failures": []
+   }
+  },
+  {
+   "id": "numerator_zero_sum",
+   "statement": "sum of the zeros of P_{n,n+k} equals n(n+k+1), 0 <= k <= 3, 1 <= n <= 12",
+   "arithmetic": "exact",
+   "status": "pass",
+   "detail": {
+    "failures": []
+   }
+  },
+  {
+   "id": "numerator_zero_elementary_symmetric_two",
+   "statement": "e_2 of the zeros of P_{n,n+k} equals C(n,2)(n+k+1)(n+k+2), 0 <= k <= 3, 2 <= n <= 12",
+   "arithmetic": "exact",
+   "status": "pass",
+   "detail": {
+    "failures": []
+   }
+  },
+  {
+   "id": "numerator_zero_square_sum",
+   "statement": "sum of the squares of the zeros of P_{n,n+k} equals (k+2) n (n+k+1), 0 <= k <= 3, 1 <= n <= 12",
+   "arithmetic": "exact",
+   "status": "pass",
+   "detail": {
+    "failures": []
+   }
+  },
+  {
+   "id": "fujiwara_bound_for_the_numerator",
+   "statement": "Fujiwara's bound 2 max_{1<=j<=n} |a_{n-j}/a_n|^{1/j} for P_{n,n+k} equals exactly 2n(n+k+1), the maximum being attained at j = 1, for 0 <= k <= 3 and 1 <= n <= 12; it is therefore larger than the observed max_j |z_j|, which is close to 2n, by a factor of order n",
+   "arithmetic": "exact",
+   "status": "pass",
+   "detail": {
+    "failures": []
+   }
+  },
+  {
+   "id": "wronskian_identity",
+   "statement": "P'Q - PQ' + PQ = (-1)^p p! q! z^{p+q} / ((p+q)!)^2, 0 <= p,q <= 8",
+   "arithmetic": "exact",
+   "status": "pass",
+   "detail": {
+    "failures": []
+   }
+  },
+  {
+   "id": "defect_identity_first_and_second_subdiagonal",
+   "statement": "|Q_{n,n+k}(it)|^2 - |P_{n,n+k}(it)|^2 = (n!/(2n+k)!)^2 t^{2(n+k)} for k = 1,2 and 1 <= n <= 12",
+   "arithmetic": "exact",
+   "status": "pass",
+   "detail": {
+    "failures": []
+   }
+  },
+  {
+   "id": "extreme_coefficients_of_abs_Q_squared",
+   "statement": "in |Q_{n,n+k}(it)|^2 = sum_m c_m t^{2m} one has c_n = ((n+k)!/(2n+k)!)^2 and c_{n+k} = (n!/(2n+k)!)^2 for k = 1,2 and 1 <= n <= 12",
+   "arithmetic": "exact",
+   "status": "pass",
+   "detail": {
+    "failures": []
+   }
+  },
+  {
+   "id": "wronskian_constant_is_geometric_mean",
+   "statement": "|w_{n,k}| = sqrt(c_n c_{n+k}) exactly, where w_{n,k} = (-1)^n n!(n+k)!/((2n+k)!)^2, for 1 <= k <= 3 and 1 <= n <= 12 (checked as w^2 = c_n c_{n+k} over the rationals)",
+   "arithmetic": "exact",
+   "status": "pass",
+   "detail": {
+    "failures": []
+   }
+  },
+  {
+   "id": "coefficient_at_index_n_plus_one_vanishes_for_k_two",
+   "statement": "c_{n+1} = 0 in |Q_{n,n+2}(it)|^2 for 1 <= n <= 12",
+   "arithmetic": "exact",
+   "status": "pass",
+   "detail": {
+    "failures": []
+   }
+  },
+  {
+   "id": "defect_identity_fails_for_third_subdiagonal",
+   "statement": "for k = 3 the difference |Q|^2 - |P|^2 is not a single monomial: an extra negative coefficient at index n+2 appears (1 <= n <= 7)",
+   "arithmetic": "exact",
+   "status": "pass",
+   "detail": {
+    "rows": [
+     {
+      "n": 1,
+      "difference_is_zero": false,
+      "extra_coefficient_at_index_n_plus_two": "-1/1800"
+     },
+     {
+      "n": 2,
+      "difference_is_zero": false,
+      "extra_coefficient_at_index_n_plus_two": "-1/423360"
+     },
+     {
+      "n": 3,
+      "difference_is_zero": false,
+      "extra_coefficient_at_index_n_plus_two": "-1/152409600"
+     },
+     {
+      "n": 4,
+      "difference_is_zero": false,
+      "extra_coefficient_at_index_n_plus_two": "-1/79035264000"
+     },
+     {
+      "n": 5,
+      "difference_is_zero": false,
+      "extra_coefficient_at_index_n_plus_two": "-1/56099230387200"
+     },
+     {
+      "n": 6,
+      "difference_is_zero": false,
+      "extra_coefficient_at_index_n_plus_two": "-1/52359281694720000"
+     },
+     {
+      "n": 7,
+      "difference_is_zero": false,
+      "extra_coefficient_at_index_n_plus_two": "-1/62256681914499072000"
+     }
+    ]
+   }
+  },
+  {
+   "id": "root_power_sum_consistency",
+   "statement": "the computed zeros of P_{n,n+k} and of Q_{n,n+k} reproduce the exact first power sums -a_{n-1}/a_n to half the working precision, for k = 1,2 and n up to 32",
+   "arithmetic": "numerical",
+   "status": "pass",
+   "detail": null
+  },
+  {
+   "id": "evaluation_paths_agree",
+   "statement": "the double precision evaluation of r and r' from the root products agrees with high precision Horner evaluation from the exact coefficients to a relative error below 1e-9 at sample points, for k = 1,2 and n up to 32",
+   "arithmetic": "numerical",
+   "status": "pass",
+   "detail": {
+    "discrepancies": []
+   }
+  },
+  {
+   "id": "imaginary_axis_derivative_bound",
+   "statement": "the measured sup over the imaginary axis of |r'_{[n,n+k]}(it)| does not exceed the proved bound 3/2, for k = 1,2 and n up to 32 (the measurement is a lower estimate of the true supremum, so this is a consistency test of the proved bound, not a proof)",
+   "arithmetic": "numerical",
+   "status": "pass",
+   "detail": {
+    "largest_measured": 1.0277358625874127
+   }
+  },
+  {
+   "id": "a_stability",
+   "statement": "the measured sup over the imaginary axis of |r_{[n,n+k]}(it)| does not exceed 1 for k = 1,2 and n up to 32 (consistency test of the classical A-stability of the first two subdiagonals)",
+   "arithmetic": "numerical",
+   "status": "pass",
+   "detail": {
+    "largest_measured": 1.0000000000000033
+   }
+  },
+  {
+   "id": "hille_phillips_mass_assertion",
+   "statement": "every reported Hille-Phillips value passed the conservation check that the integral of the inverse Laplace transform over (0,oo) equals 1 to within 1e-20 at working precision 4n+60 decimal digits; underprecise runs are rejected and excluded from fits",
+   "arithmetic": "numerical",
+   "status": "pass",
+   "detail": {
+    "cases_attempted": 16,
+    "cases_computed": 16,
+    "cases_not_computed": []
+   }
+  },
+  {
+   "id": "carlson_half_line_inequality",
+   "statement": "||g_n||_{L^1(0,oo)} <= (1/sqrt 2) ||r(i.)||_{L^2}^{1/2} ||r'(i.)||_{L^2}^{1/2} for every computed case",
+   "arithmetic": "numerical",
+   "status": "pass",
+   "detail": {
+    "rows": [
+     {
+      "k": 1,
+      "n": 1,
+      "norm": 1.373741114078837,
+      "upper_bound": 1.7256269073918757
+     },
+     {
+      "k": 1,
+      "n": 2,
+      "norm": 1.6226419448510705,
+      "upper_bound": 2.255818471008823
+     },
+     {
+      "k": 1,
+      "n": 3,
+      "norm": 1.8145114713438693,
+      "upper_bound": 2.6991137665149725
+     },
+     {
+      "k": 1,
+      "n": 4,
+      "norm": 1.9733905588769407,
+      "upper_bound": 3.086351532315335
+     },
+     {
+      "k": 1,
+      "n": 6,
+      "norm": 2.232177173539672,
+      "upper_bound": 3.75194086613162
+     },
+     {
+      "k": 1,
+      "n": 8,
+      "norm": 2.4428624592192345,
+      "upper_bound": 4.322143479556304
+     },
+     {
+      "k": 1,
+      "n": 12,
+      "norm": 2.7828844086984286,
+      "upper_bound": 5.288414735078205
+     },
+     {
+      "k": 1,
+      "n": 16,
+      "norm": 3.058748899172591,
+      "upper_bound": 6.108112259054474
+     },
+     {
+      "k": 1,
+      "n": 24,
+      "norm": 3.504455677759656,
+      "upper_bound": 7.488118477866034
+     },
+     {
+      "k": 1,
+      "n": 32,
+      "norm": 3.867431929498839,
+      "upper_bound": 8.653842778349969
+     },
+     {
+      "k": 1,
+      "n": 48,
+      "norm": 4.457201964482125,
+      "upper_bound": 10.611269555906757
+     },
+     {
+      "k": 1,
+      "n": 64,
+      "norm": 4.940549700185201,
+      "upper_bound": 12.262133704305574
+     },
+     {
+      "k": 2,
+      "n": 4,
+      "norm": 1.6000190098772415,
+      "upper_bound": 2.9745946128907694
+     },
+     {
+      "k": 2,
+      "n": 8,
+      "norm": 1.8816171148683287,
+      "upper_bound": 4.089437319388052
+     },
+     {
+      "k": 2,
+      "n": 16,
+      "norm": 2.251100045949812,
+      "upper_bound": 5.738974976282293
+     },
+     {
+      "k": 2,
+      "n": 32,
+      "norm": 2.724443459781865,
+      "upper_bound": 8.116658744514082
+     }
+    ]
+   }
+  },
+  {
+   "id": "blaschke_product_inequality_conjugated",
+   "statement": "for every finite family with positive real parts and every z with positive real part, prod_j |(z-z_j)/(z+conj(z_j))| <= exp(-2 Re z sum_j Re z_j/|z+conj(z_j)|^2) <= exp(-2 Re z sum_j Re z_j/(|z|+max_j|z_j|)^2)",
+   "arithmetic": "numerical",
+   "status": "pass",
+   "detail": {
+    "pseudo_random_trials": 400,
+    "seed": 20240321,
+    "smallest_slack_in_the_first_inequality": 1.0210136778955725e-08,
+    "smallest_slack_in_the_second_inequality": 3.565814169682579e-06,
+    "violations": []
+   }
+  },
+  {
+   "id": "blaschke_reflection_identity",
+   "statement": "|z + conj(w)|^2 - |z - w|^2 = 4 Re z Re w identically",
+   "arithmetic": "numerical",
+   "status": "pass",
+   "detail": {
+    "largest_relative_discrepancy": 4.0368901549521145e-41
+   }
+  }
+ ],
+ "observations": [
+  {
+   "id": "coefficient_nonnegativity_of_abs_P_squared",
+   "observation": "Every coefficient of |P_{n,n+k}(it)|^2 = sum_m p_m t^{2m} is nonnegative, and in fact strictly positive, for all 0 <= k <= 6 and 1 <= n <= 18 (exact rational arithmetic, every pair in that range).  This is reported plainly as an empirical observation.  Together with the defect identity it gives the nonnegativity of the coefficients c_m of |Q_{n,n+k}(it)|^2 for k = 1, 2, which is what the derivative bound consumes.  For k >= 3 the coefficients of |Q_{n,n+k}(it)|^2 are not all nonnegative, which is consistent with the failure of the defect identity there.",
+   "data": {
+    "all_coefficients_of_abs_P_squared_nonnegative": true,
+    "all_coefficients_of_abs_P_squared_strictly_positive": true,
+    "by_k": [
+     {
+      "k": 0,
+      "n_range": "1..18",
+      "all_coefficients_of_abs_P_squared_nonnegative": true,
+      "all_coefficients_of_abs_P_squared_strictly_positive": true,
+      "all_coefficients_of_abs_Q_squared_nonnegative": true,
+      "first_case_with_a_negative_coefficient_of_abs_Q_squared": null
+     },
+     {
+      "k": 1,
+      "n_range": "1..18",
+      "all_coefficients_of_abs_P_squared_nonnegative": true,
+      "all_coefficients_of_abs_P_squared_strictly_positive": true,
+      "all_coefficients_of_abs_Q_squared_nonnegative": true,
+      "first_case_with_a_negative_coefficient_of_abs_Q_squared": null
+     },
+     {
+      "k": 2,
+      "n_range": "1..18",
+      "all_coefficients_of_abs_P_squared_nonnegative": true,
+      "all_coefficients_of_abs_P_squared_strictly_positive": true,
+      "all_coefficients_of_abs_Q_squared_nonnegative": true,
+      "first_case_with_a_negative_coefficient_of_abs_Q_squared": null
+     },
+     {
+      "k": 3,
+      "n_range": "1..18",
+      "all_coefficients_of_abs_P_squared_nonnegative": true,
+      "all_coefficients_of_abs_P_squared_strictly_positive": true,
+      "all_coefficients_of_abs_Q_squared_nonnegative": false,
+      "first_case_with_a_negative_coefficient_of_abs_Q_squared": {
+       "n": 1,
+       "indices_of_the_negative_coefficients": [
+        3
+       ],
+       "first_negative_coefficient": "-1/1800"
+      }
+     },
+     {
+      "k": 4,
+      "n_range": "1..18",
+      "all_coefficients_of_abs_P_squared_nonnegative": true,
+      "all_coefficients_of_abs_P_squared_strictly_positive": true,
+      "all_coefficients_of_abs_Q_squared_nonnegative": false,
+      "first_case_with_a_negative_coefficient_of_abs_Q_squared": {
+       "n": 1,
+       "indices_of_the_negative_coefficients": [
+        4
+       ],
+       "first_negative_coefficient": "-1/25920"
+      }
+     },
+     {
+      "k": 5,
+      "n_range": "1..18",
+      "all_coefficients_of_abs_P_squared_nonnegative": true,
+      "all_coefficients_of_abs_P_squared_strictly_positive": true,
+      "all_coefficients_of_abs_Q_squared_nonnegative": false,
+      "first_case_with_a_negative_coefficient_of_abs_Q_squared": {
+       "n": 1,
+       "indices_of_the_negative_coefficients": [
+        5
+       ],
+       "first_negative_coefficient": "-1/705600"
+      }
+     },
+     {
+      "k": 6,
+      "n_range": "1..18",
+      "all_coefficients_of_abs_P_squared_nonnegative": true,
+      "all_coefficients_of_abs_P_squared_strictly_positive": true,
+      "all_coefficients_of_abs_Q_squared_nonnegative": false,
+      "first_case_with_a_negative_coefficient_of_abs_Q_squared": {
+       "n": 1,
+       "indices_of_the_negative_coefficients": [
+        6
+       ],
+       "first_negative_coefficient": "-1/29030400"
+      }
+     }
+    ]
+   },
+   "kind": "diagnostic_observation"
+  },
+  {
+   "id": "vanishing_coefficient_for_the_second_subdiagonal",
+   "observation": "For k = 2 the coefficient c_{n+1} of |Q_{n,n+2}(it)|^2 vanishes identically (verified exactly for 1 <= n <= 12; it is an immediate consequence of the defect identity, since |P_{n,n+2}(it)|^2 has degree 2n in t).  Hence an arithmetic-geometric mean step between the terms of index n and n+1 is unavailable for k = 2, and one must pair the index n with the index n+2.",
+   "data": {
+    "c_{n+1} = 0 for k = 2": true
+   },
+   "kind": "diagnostic_observation"
+  },
+  {
+   "id": "zero_and_pole_location",
+   "observation": "On the tested range every numerator zero has positive real part and every pole has negative real part, the modulus of a numerator zero never exceeds 4n, and the largest argument of a numerator zero exceeds pi/4 from n = 5 on, so no sector shortcut is available.  Fujiwara's bound for the numerator equals exactly 2n(n+k+1), which is larger than the truth by a factor of order n, so it cannot deliver a bound of order n.",
+   "data": {
+    "all_numerator_zeros_have_positive_real_part": true,
+    "all_poles_have_negative_real_part": true,
+    "rows": [
+     {
+      "k": 1,
+      "n": 1,
+      "min_real_part_of_a_numerator_zero": 3.0,
+      "max_modulus_of_a_numerator_zero_over_n": 3.0,
+      "max_argument_of_a_numerator_zero_over_pi_over_four": 0.0,
+      "max_real_part_of_a_pole": -2.0,
+      "max_modulus_of_a_pole_over_n": 2.449489742783178,
+      "fujiwara_bound_over_n": 6.0
+     },
+     {
+      "k": 1,
+      "n": 2,
+      "min_real_part_of_a_numerator_zero": 4.0,
+      "max_modulus_of_a_numerator_zero_over_n": 2.23606797749979,
+      "max_argument_of_a_numerator_zero_over_pi_over_four": 0.590334470601733,
+      "max_real_part_of_a_pole": -2.6810828736277523,
+      "max_modulus_of_a_pole_over_n": 2.0305990357367847,
+      "fujiwara_bound_over_n": 8.0
+     },
+     {
+      "k": 1,
+      "n": 3,
+      "min_real_part_of_a_numerator_zero": 4.6757570144915555,
+      "max_modulus_of_a_numerator_zero_over_n": 2.032461676542383,
+      "max_argument_of_a_numerator_zero_over_pi_over_four": 0.8872994246229627,
+      "max_real_part_of_a_pole": -3.212806896871534,
+      "max_modulus_of_a_pole_over_n": 1.9178834341327855,
+      "fujiwara_bound_over_n": 10.0
+     },
+     {
+      "k": 1,
+      "n": 5,
+      "min_real_part_of_a_numerator_zero": 5.644641737855458,
+      "max_modulus_of_a_numerator_zero_over_n": 1.908430069553275,
+      "max_argument_of_a_numerator_zero_over_pi_over_four": 1.1940677915279716,
+      "max_real_part_of_a_pole": -4.0388475344888,
+      "max_modulus_of_a_pole_over_n": 1.8543067242671754,
+      "fujiwara_bound_over_n": 14.0
+     },
+     {
+      "k": 1,
+      "n": 8,
+      "min_real_part_of_a_numerator_zero": 6.67178048336317,
+      "max_modulus_of_a_numerator_zero_over_n": 1.8675955048664319,
+      "max_argument_of_a_numerator_zero_over_pi_over_four": 1.4106116848029182,
+      "max_real_part_of_a_pole": -4.9661292606867775,
+      "max_modulus_of_a_pole_over_n": 1.8409065240041422,
+      "fujiwara_bound_over_n": 20.0
+     },
+     {
+      "k": 1,
+      "n": 12,
+      "min_real_part_of_a_numerator_zero": 7.679463987375028,
+      "max_modulus_of_a_numerator_zero_over_n": 1.862128399970251,
+      "max_argument_of_a_numerator_zero_over_pi_over_four": 1.5533210611285255,
+      "max_real_part_of_a_pole": -5.907187545478439,
+      "max_modulus_of_a_pole_over_n": 1.847816281415261,
+      "fujiwara_bound_over_n": 28.0
+     },
+     {
+      "k": 1,
+      "n": 20,
+      "min_real_part_of_a_numerator_zero": 9.135822713320595,
+      "max_modulus_of_a_numerator_zero_over_n": 1.8741755380108625,
+      "max_argument_of_a_numerator_zero_over_pi_over_four": 1.6865168774484864,
+      "max_real_part_of_a_pole": -7.2998470170830165,
+      "max_modulus_of_a_pole_over_n": 1.8677484400443363,
+      "fujiwara_bound_over_n": 44.0
+     },
+     {
+      "k": 1,
+      "n": 32,
+      "min_real_part_of_a_numerator_zero": 10.690882568258,
+      "max_modulus_of_a_numerator_zero_over_n": 1.8926519599243101,
+      "max_argument_of_a_numerator_zero_over_pi_over_four": 1.774064468641206,
+      "max_real_part_of_a_pole": -8.811728536931497,
+      "max_modulus_of_a_pole_over_n": 1.8896134274224943,
+      "fujiwara_bound_over_n": 68.0
+     },
+     {
+      "k": 2,
+      "n": 1,
+      "min_real_part_of_a_numerator_zero": 4.0,
+      "max_modulus_of_a_numerator_zero_over_n": 4.0,
+      "max_argument_of_a_numerator_zero_over_pi_over_four": 0.0,
+      "max_real_part_of_a_pole": -1.6870915905207666,
+      "max_modulus_of_a_pole_over_n": 3.02324545033551,
+      "fujiwara_bound_over_n": 8.0
+     },
+     {
+      "k": 2,
+      "n": 2,
+      "min_real_part_of_a_numerator_zero": 5.0,
+      "max_modulus_of_a_numerator_zero_over_n": 2.7386127875258306,
+      "max_argument_of_a_numerator_zero_over_pi_over_four": 0.5354409456024601,
+      "max_real_part_of_a_pole": -2.220980032989807,
+      "max_modulus_of_a_pole_over_n": 2.3580505341694153,
+      "fujiwara_bound_over_n": 10.0
+     },
+     {
+      "k": 2,
+      "n": 3,
+      "min_real_part_of_a_numerator_zero": 5.674341595524995,
+      "max_modulus_of_a_numerator_zero_over_n": 2.3691609563050133,
+      "max_argument_of_a_numerator_zero_over_pi_over_four": 0.8228014899031975,
+      "max_real_part_of_a_pole": -2.664731518065849,
+      "max_modulus_of_a_pole_over_n": 2.153099055265798,
+      "fujiwara_bound_over_n": 12.0
+     },
+     {
+      "k": 2,
+      "n": 5,
+      "min_real_part_of_a_numerator_zero": 6.641008742725123,
+      "max_modulus_of_a_numerator_zero_over_n": 2.11159809519953,
+      "max_argument_of_a_numerator_zero_over_pi_over_four": 1.133853081687542,
+      "max_real_part_of_a_pole": -3.3881179407680033,
+      "max_modulus_of_a_pole_over_n": 2.00774881984229,
+      "fujiwara_bound_over_n": 16.0
+     },
+     {
+      "k": 2,
+      "n": 8,
+      "min_real_part_of_a_numerator_zero": 7.666601595846946,
+      "max_modulus_of_a_numerator_zero_over_n": 1.9949472931112033,
+      "max_argument_of_a_numerator_zero_over_pi_over_four": 1.3620005534010173,
+      "max_real_part_of_a_pole": -4.234522494797001,
+      "max_modulus_of_a_pole_over_n": 1.9431142024230204,
+      "fujiwara_bound_over_n": 22.0
+     },
+     {
+      "k": 2,
+      "n": 12,
+      "min_real_part_of_a_numerator_zero": 8.673659550713769,
+      "max_modulus_of_a_numerator_zero_over_n": 1.9470695984200923,
+      "max_argument_of_a_numerator_zero_over_pi_over_four": 1.5157485681504788,
+      "max_real_part_of_a_pole": -5.1178718946197534,
+      "max_modulus_of_a_pole_over_n": 1.9190500252030673,
+      "fujiwara_bound_over_n": 30.0
+     },
+     {
+      "k": 2,
+      "n": 20,
+      "min_real_part_of_a_numerator_zero": 10.130083074674475,
+      "max_modulus_of_a_numerator_zero_over_n": 1.9250659900344016,
+      "max_argument_of_a_numerator_zero_over_pi_over_four": 1.6610071077071102,
+      "max_real_part_of_a_pole": -6.453067143944063,
+      "max_modulus_of_a_pole_over_n": 1.9123893936545115,
+      "fujiwara_bound_over_n": 46.0
+     },
+     {
+      "k": 2,
+      "n": 32,
+      "min_real_part_of_a_numerator_zero": 11.685742774205211,
+      "max_modulus_of_a_numerator_zero_over_n": 1.9243808933636493,
+      "max_argument_of_a_numerator_zero_over_pi_over_four": 1.7569100086016514,
+      "max_real_part_of_a_pole": -7.925040802769305,
+      "max_modulus_of_a_pole_over_n": 1.91835935786048,
+      "fujiwara_bound_over_n": 70.0
+     }
+    ]
+   },
+   "kind": "diagnostic_observation"
+  },
+  {
+   "id": "weighted_tail_limit_k1",
+   "observation": "The weighted supremum sup_{x>0,y} x^{1+k/2}|r'(x+iy)| decreases monotonically in n for k = 1 from its value at n = 1 towards the value of the same weighted supremum for exp(-z) itself, (3/2)^{3/2} e^{-3/2} = 0.40991628.  A uniform threshold that holds on the tested range is 0.46.",
+   "data": {
+    "rows": [
+     {
+      "n": 1,
+      "value": 0.45677273789883643
+     },
+     {
+      "n": 2,
+      "value": 0.42125196410001836
+     },
+     {
+      "n": 3,
+      "value": 0.41440845097600193
+     },
+     {
+      "n": 4,
+      "value": 0.41197890866083464
+     },
+     {
+      "n": 6,
+      "value": 0.4104560327598446
+     },
+     {
+      "n": 8,
+      "value": 0.4100805778487826
+     },
+     {
+      "n": 12,
+      "value": 0.4099350205202992
+     },
+     {
+      "n": 16,
+      "value": 0.4099187144504183
+     }
+    ],
+    "limit": 0.40991627894186006,
+    "uniform_threshold_that_holds": 0.46
+   },
+   "kind": "diagnostic_observation"
+  },
+  {
+   "id": "weighted_tail_limit_k2",
+   "observation": "The weighted supremum sup_{x>0,y} x^{1+k/2}|r'(x+iy)| decreases monotonically in n for k = 2 from its value at n = 1 towards the value of the same weighted supremum for exp(-z) itself, 4 e^{-2} = 0.54134113.  A uniform threshold that holds on the tested range is 0.58.",
+   "data": {
+    "rows": [
+     {
+      "n": 1,
+      "value": 0.5700214290228551
+     },
+     {
+      "n": 2,
+      "value": 0.5482409015659236
+     },
+     {
+      "n": 3,
+      "value": 0.5437230607889433
+     },
+     {
+      "n": 4,
+      "value": 0.5422575776213655
+     },
+     {
+      "n": 6,
+      "value": 0.5415006559131131
+     },
+     {
+      "n": 8,
+      "value": 0.5413721818511212
+     },
+     {
+      "n": 12,
+      "value": 0.5413425035430389
+     },
+     {
+      "n": 16,
+      "value": 0.5413411999746294
+     }
+    ],
+    "limit": 0.5413411329464508,
+    "uniform_threshold_that_holds": 0.58
+   },
+   "kind": "diagnostic_observation"
+  },
+  {
+   "id": "imaginary_axis_decay_constant",
+   "observation": "The quantity sup_t (1+|t|/n)^k |r_{[n,n+k]}(it)| is non-monotone in n and approaches the asymptotic limit 3^k as n -> oo (for k = 2 it starts at 12.11 > 9 at n = 1, dips to 7.18 at n = 8, and rises through 7.56 at n = 24 and 7.70 at n = 32 towards 9; for k = 1 it dips from 2.75 at n = 1 to 2.47 at n = 3 and rises to 2.74 at n = 32 towards 3).",
+   "data": {
+    "rows": [
+     {
+      "k": 1,
+      "n": 1,
+      "value": 2.7478313582157994
+     },
+     {
+      "k": 1,
+      "n": 2,
+      "value": 2.502308999386115
+     },
+     {
+      "k": 1,
+      "n": 3,
+      "value": 2.4730649841175167
+     },
+     {
+      "k": 1,
+      "n": 4,
+      "value": 2.4809675463614616
+     },
+     {
+      "k": 1,
+      "n": 6,
+      "value": 2.516531981735447
+     },
+     {
+      "k": 1,
+      "n": 8,
+      "value": 2.551892991737742
+     },
+     {
+      "k": 1,
+      "n": 12,
+      "value": 2.6079824604858945
+     },
+     {
+      "k": 1,
+      "n": 16,
+      "value": 2.6487597500352456
+     },
+     {
+      "k": 1,
+      "n": 24,
+      "value": 2.704078777221385
+     },
+     {
+      "k": 1,
+      "n": 32,
+      "value": 2.7404662064849656
+     },
+     {
+      "k": 2,
+      "n": 1,
+      "value": 12.108657843350956
+     },
+     {
+      "k": 2,
+      "n": 2,
+      "value": 8.54155425851345
+     },
+     {
+      "k": 2,
+      "n": 3,
+      "value": 7.691834715156124
+     },
+     {
+      "k": 2,
+      "n": 4,
+      "value": 7.377029399334422
+     },
+     {
+      "k": 2,
+      "n": 6,
+      "value": 7.189590039984892
+     },
+     {
+      "k": 2,
+      "n": 8,
+      "value": 7.177437568457221
+     },
+     {
+      "k": 2,
+      "n": 12,
+      "value": 7.265341129760856
+     },
+     {
+      "k": 2,
+      "n": 16,
+      "value": 7.373424324098189
+     },
+     {
+      "k": 2,
+      "n": 24,
+      "value": 7.558154821776757
+     },
+     {
+      "k": 2,
+      "n": 32,
+      "value": 7.698132400475015
+     }
+    ],
+    "estimate_kind": "lower_estimate"
+   },
+   "kind": "diagnostic_observation"
+  },
+  {
+   "id": "besov_boundedness_k1",
+   "observation": "Over the tested range the Besov norm of r_{[n,n+k]} for k = 1 stays in a narrow band and the doubling increments eventually decrease, consistent with Theorem 1.1.  This is an empirical illustration only.",
+   "data": {
+    "n": [
+     1,
+     2,
+     4,
+     8,
+     16,
+     32
+    ],
+    "besov_norm": [
+     2.2315102557940873,
+     2.220979959801218,
+     2.2404165742476927,
+     2.264803670240694,
+     2.283599879690741,
+     2.2951829659434986
+    ],
+    "increments_per_doubling_of_n": [
+     -0.010530295992869476,
+     0.01943661444647482,
+     0.024387095993001484,
+     0.018796209450046675,
+     0.011583086252757724
+    ],
+    "maximum_over_the_tested_range": 2.2951829659434986
+   },
+   "kind": "diagnostic_observation"
+  },
+  {
+   "id": "besov_boundedness_k2",
+   "observation": "Over the tested range the Besov norm of r_{[n,n+k]} for k = 2 stays in a narrow band and the doubling increments eventually decrease, consistent with Theorem 1.1.  This is an empirical illustration only.",
+   "data": {
+    "n": [
+     1,
+     2,
+     4,
+     8,
+     16,
+     32
+    ],
+    "besov_norm": [
+     2.0673633016148663,
+     2.0585020012668696,
+     2.05805247910214,
+     2.060089452683383,
+     2.0617051414614567,
+     2.0624168330451336
+    ],
+    "increments_per_doubling_of_n": [
+     -0.008861300347996703,
+     -0.0004495221647293768,
+     0.0020369735812426626,
+     0.0016156887780738316,
+     0.0007116915836768989
+    ],
+    "maximum_over_the_tested_range": 2.0673633016148663
+   },
+   "kind": "diagnostic_observation"
+  },
+  {
+   "id": "hille_phillips_growth_exponent",
+   "observation": "Over the computed window 4 <= n <= 64 (and 4 <= n <= 32 for k = 2), the quotient ||r_{[n,n+k]}||_{LM} / sqrt(n) decreases while a log-log least-squares fit gives a pre-asymptotic local slope near 0.33 for k = 1 and 0.26 for k = 2.  This window is pre-asymptotic: the local doubling exponent drifts slowly upward with n, so the table neither establishes a lower bound nor rules out asymptotic n^{1/2} growth at much larger n.",
+   "data": {
+    "k=1": {
+     "n_range": [
+      4,
+      64
+     ],
+     "fitted_exponent": 0.33150318564200837,
+     "fitted_constant": 1.2303693752424736,
+     "ratio_to_sqrt_n": [
+      {
+       "n": 4,
+       "norm_over_sqrt_n": 0.9866952794384704,
+       "norm_over_n_to_the_one_third": 1.243158152396433,
+       "norm_over_log_n_plus_one": 1.2261364937603598
+      },
+      {
+       "n": 6,
+       "norm_over_sqrt_n": 0.9112825151100289,
+       "norm_over_n_to_the_one_third": 1.2284144389452054,
+       "norm_over_log_n_plus_one": 1.1471121493576328
+      },
+      {
+       "n": 8,
+       "norm_over_sqrt_n": 0.8636823052099832,
+       "norm_over_n_to_the_one_third": 1.2214312296096173,
+       "norm_over_log_n_plus_one": 1.111794617817725
+      },
+      {
+       "n": 12,
+       "norm_over_sqrt_n": 0.8033495312428252,
+       "norm_over_n_to_the_one_third": 1.2155367275290867,
+       "norm_over_log_n_plus_one": 1.0849666098096284
+      },
+      {
+       "n": 16,
+       "norm_over_sqrt_n": 0.7646872247931478,
+       "norm_over_n_to_the_one_third": 1.2138653050632857,
+       "norm_over_log_n_plus_one": 1.0796041553275628
+      },
+      {
+       "n": 24,
+       "norm_over_sqrt_n": 0.715344019725879,
+       "norm_over_n_to_the_one_third": 1.2149269273183763,
+       "norm_over_log_n_plus_one": 1.088720369603928
+      },
+      {
+       "n": 32,
+       "norm_over_sqrt_n": 0.6836718357815007,
+       "norm_over_n_to_the_one_third": 1.218164724252783,
+       "norm_over_log_n_plus_one": 1.1060842459258942
+      },
+      {
+       "n": 48,
+       "norm_over_sqrt_n": 0.6433416885065709,
+       "norm_over_n_to_the_one_third": 1.2264463850291825,
+       "norm_over_log_n_plus_one": 1.1452743505772802
+      },
+      {
+       "n": 64,
+       "norm_over_sqrt_n": 0.6175687125231502,
+       "norm_over_n_to_the_one_third": 1.2351374250463005,
+       "norm_over_log_n_plus_one": 1.1835388958314639
+      }
+     ]
+    },
+    "k=2": {
+     "n_range": [
+      4,
+      32
+     ],
+     "fitted_exponent": 0.2562274603669419,
+     "fitted_constant": 1.11331925135007,
+     "ratio_to_sqrt_n": [
+      {
+       "n": 4,
+       "norm_over_sqrt_n": 0.8000095049386208,
+       "norm_over_n_to_the_one_third": 1.0079488153881448,
+       "norm_over_log_n_plus_one": 0.9941477067962108
+      },
+      {
+       "n": 8,
+       "norm_over_sqrt_n": 0.665252110760031,
+       "norm_over_n_to_the_one_third": 0.9408085574341644,
+       "norm_over_log_n_plus_one": 0.8563608537227843
+      },
+      {
+       "n": 16,
+       "norm_over_sqrt_n": 0.562775011487453,
+       "norm_over_n_to_the_one_third": 0.8933496452565984,
+       "norm_over_log_n_plus_one": 0.7945395466502314
+      },
+      {
+       "n": 32,
+       "norm_over_sqrt_n": 0.4816181113427739,
+       "norm_over_n_to_the_one_third": 0.858145916056897,
+       "norm_over_log_n_plus_one": 0.7791899236274491
+      }
+     ]
+    }
+   },
+   "kind": "diagnostic_observation"
+  },
+  {
+   "id": "hille_phillips_lower_bound_method",
+   "observation": "The elementary lower bound ||h||_1 >= ||h||_2^2 / ||h||_oo applied to h = g_n cannot give more than a bounded quantity here: the ratio ||g_n||_2^2 / ||g_n||_oo is computed below and stays bounded, because ||g_n||_2^2 grows like n while the density has height of order n as well.  The ratio is an upper estimate of the best output of that method, since ||g_n||_oo is measured by a grid scan and is therefore a lower estimate.",
+   "data": {
+    "rows": [
+     {
+      "k": 1,
+      "n": 1,
+      "L2_squared_over_sup_norm": 0.625,
+      "sup_norm_of_the_density": 2.0
+     },
+     {
+      "k": 1,
+      "n": 2,
+      "L2_squared_over_sup_norm": 0.6818181818181818,
+      "sup_norm_of_the_density": 3.0
+     },
+     {
+      "k": 1,
+      "n": 3,
+      "L2_squared_over_sup_norm": 0.7147177419354839,
+      "sup_norm_of_the_density": 4.0
+     },
+     {
+      "k": 1,
+      "n": 4,
+      "L2_squared_over_sup_norm": 0.7363359079057411,
+      "sup_norm_of_the_density": 5.0
+     },
+     {
+      "k": 1,
+      "n": 6,
+      "L2_squared_over_sup_norm": 0.7632097095968519,
+      "sup_norm_of_the_density": 7.0
+     },
+     {
+      "k": 1,
+      "n": 8,
+      "L2_squared_over_sup_norm": 0.7793766045640202,
+      "sup_norm_of_the_density": 9.0
+     },
+     {
+      "k": 1,
+      "n": 12,
+      "L2_squared_over_sup_norm": 0.7980529171534333,
+      "sup_norm_of_the_density": 13.0
+     },
+     {
+      "k": 1,
+      "n": 16,
+      "L2_squared_over_sup_norm": 0.8086076050992531,
+      "sup_norm_of_the_density": 17.0
+     },
+     {
+      "k": 1,
+      "n": 24,
+      "L2_squared_over_sup_norm": 0.8202201608418883,
+      "sup_norm_of_the_density": 25.0
+     },
+     {
+      "k": 1,
+      "n": 32,
+      "L2_squared_over_sup_norm": 0.8265227179605169,
+      "sup_norm_of_the_density": 33.0
+     },
+     {
+      "k": 1,
+      "n": 48,
+      "L2_squared_over_sup_norm": 0.8332473959084499,
+      "sup_norm_of_the_density": 49.0
+     },
+     {
+      "k": 1,
+      "n": 64,
+      "L2_squared_over_sup_norm": 0.8368058404169321,
+      "sup_norm_of_the_density": 65.0
+     },
+     {
+      "k": 2,
+      "n": 4,
+      "L2_squared_over_sup_norm": 0.9649842733691745,
+      "sup_norm_of_the_density": 3.040914841246819
+     },
+     {
+      "k": 2,
+      "n": 8,
+      "L2_squared_over_sup_norm": 1.0090498204431568,
+      "sup_norm_of_the_density": 5.482311795611355
+     },
+     {
+      "k": 2,
+      "n": 16,
+      "L2_squared_over_sup_norm": 1.039660468473224,
+      "sup_norm_of_the_density": 10.424612853203108
+     },
+     {
+      "k": 2,
+      "n": 32,
+      "L2_squared_over_sup_norm": 1.0578812703012013,
+      "sup_norm_of_the_density": 20.39767851591906
+     }
+    ]
+   },
+   "kind": "diagnostic_observation"
+  },
+  {
+   "id": "precision_requirement",
+   "observation": "The partial fraction residues P(w_i)/Q'(w_i) grow rapidly with n, so the sum defining the inverse Laplace transform suffers cancellation of the same order.  At 17 digits the computation for n = 32 is rejected outright by the mass assertion, and at 90 digits so is the computation for n = 96.  A working precision of at least 4n+60 decimal digits is used throughout, and the mass conservation check is enforced on every reported row.",
+   "data": {
+    "waived_values_and_their_ratio_to_the_truth": [
+     {
+      "case": "k = 1, n = 32 at 17 digits (IEEE-754 double precision)",
+      "waived_value": 1.4362273993627338e+16,
+      "ratio_to_the_reference": 3713646227120143.0
+     },
+     {
+      "case": "k = 1, n = 96 at 90 digits",
+      "waived_value": 4.030912139960721e+53,
+      "ratio_to_the_reference": null
+     }
+    ],
+    "largest_residue_by_case": [
+     {
+      "k": 1,
+      "n": 1,
+      "largest_partial_fraction_residue": "3.67423",
+      "digits_used": 64
+     },
+     {
+      "k": 1,
+      "n": 2,
+      "largest_partial_fraction_residue": "18.2975",
+      "digits_used": 68
+     },
+     {
+      "k": 1,
+      "n": 3,
+      "largest_partial_fraction_residue": "61.5268",
+      "digits_used": 72
+     },
+     {
+      "k": 1,
+      "n": 4,
+      "largest_partial_fraction_residue": "273.343",
+      "digits_used": 76
+     },
+     {
+      "k": 1,
+      "n": 6,
+      "largest_partial_fraction_residue": "3961.99",
+      "digits_used": 84
+     },
+     {
+      "k": 1,
+      "n": 8,
+      "largest_partial_fraction_residue": "56848.5",
+      "digits_used": 92
+     },
+     {
+      "k": 1,
+      "n": 12,
+      "largest_partial_fraction_residue": "1.15678e+7",
+      "digits_used": 108
+     },
+     {
+      "k": 1,
+      "n": 16,
+      "largest_partial_fraction_residue": "2.33879e+9",
+      "digits_used": 124
+     },
+     {
+      "k": 1,
+      "n": 24,
+      "largest_partial_fraction_residue": "9.49425e+13",
+      "digits_used": 156
+     },
+     {
+      "k": 1,
+      "n": 32,
+      "largest_partial_fraction_residue": "3.84017e+18",
+      "digits_used": 188
+     },
+     {
+      "k": 1,
+      "n": 48,
+      "largest_partial_fraction_residue": "6.25873e+27",
+      "digits_used": 252
+     },
+     {
+      "k": 1,
+      "n": 64,
+      "largest_partial_fraction_residue": "1.01808e+37",
+      "digits_used": 316
+     },
+     {
+      "k": 2,
+      "n": 4,
+      "largest_partial_fraction_residue": "316.293",
+      "digits_used": 76
+     },
+     {
+      "k": 2,
+      "n": 8,
+      "largest_partial_fraction_residue": "70012.6",
+      "digits_used": 92
+     },
+     {
+      "k": 2,
+      "n": 16,
+      "largest_partial_fraction_residue": "3.01808e+9",
+      "digits_used": 124
+     },
+     {
+      "k": 2,
+      "n": 32,
+      "largest_partial_fraction_residue": "5.10339e+18",
+      "digits_used": 188
+     }
+    ]
+   },
+   "kind": "diagnostic_observation"
+  }
+ ],
+ "measurements": {
+  "coefficient_signs_on_the_imaginary_axis": {
+   "range": "0 <= k <= 6, 1 <= n <= 18, every pair tested; the table is summarised by k",
+   "arithmetic": "exact rational",
+   "rows": [
+    {
+     "k": 0,
+     "n_range": "1..18",
+     "all_coefficients_of_abs_P_squared_nonnegative": true,
+     "all_coefficients_of_abs_P_squared_strictly_positive": true,
+     "all_coefficients_of_abs_Q_squared_nonnegative": true,
+     "first_case_with_a_negative_coefficient_of_abs_Q_squared": null
+    },
+    {
+     "k": 1,
+     "n_range": "1..18",
+     "all_coefficients_of_abs_P_squared_nonnegative": true,
+     "all_coefficients_of_abs_P_squared_strictly_positive": true,
+     "all_coefficients_of_abs_Q_squared_nonnegative": true,
+     "first_case_with_a_negative_coefficient_of_abs_Q_squared": null
+    },
+    {
+     "k": 2,
+     "n_range": "1..18",
+     "all_coefficients_of_abs_P_squared_nonnegative": true,
+     "all_coefficients_of_abs_P_squared_strictly_positive": true,
+     "all_coefficients_of_abs_Q_squared_nonnegative": true,
+     "first_case_with_a_negative_coefficient_of_abs_Q_squared": null
+    },
+    {
+     "k": 3,
+     "n_range": "1..18",
+     "all_coefficients_of_abs_P_squared_nonnegative": true,
+     "all_coefficients_of_abs_P_squared_strictly_positive": true,
+     "all_coefficients_of_abs_Q_squared_nonnegative": false,
+     "first_case_with_a_negative_coefficient_of_abs_Q_squared": {
+      "n": 1,
+      "indices_of_the_negative_coefficients": [
+       3
+      ],
+      "first_negative_coefficient": "-1/1800"
+     }
+    },
+    {
+     "k": 4,
+     "n_range": "1..18",
+     "all_coefficients_of_abs_P_squared_nonnegative": true,
+     "all_coefficients_of_abs_P_squared_strictly_positive": true,
+     "all_coefficients_of_abs_Q_squared_nonnegative": false,
+     "first_case_with_a_negative_coefficient_of_abs_Q_squared": {
+      "n": 1,
+      "indices_of_the_negative_coefficients": [
+       4
+      ],
+      "first_negative_coefficient": "-1/25920"
+     }
+    },
+    {
+     "k": 5,
+     "n_range": "1..18",
+     "all_coefficients_of_abs_P_squared_nonnegative": true,
+     "all_coefficients_of_abs_P_squared_strictly_positive": true,
+     "all_coefficients_of_abs_Q_squared_nonnegative": false,
+     "first_case_with_a_negative_coefficient_of_abs_Q_squared": {
+      "n": 1,
+      "indices_of_the_negative_coefficients": [
+       5
+      ],
+      "first_negative_coefficient": "-1/705600"
+     }
+    },
+    {
+     "k": 6,
+     "n_range": "1..18",
+     "all_coefficients_of_abs_P_squared_nonnegative": true,
+     "all_coefficients_of_abs_P_squared_strictly_positive": true,
+     "all_coefficients_of_abs_Q_squared_nonnegative": false,
+     "first_case_with_a_negative_coefficient_of_abs_Q_squared": {
+      "n": 1,
+      "indices_of_the_negative_coefficients": [
+       6
+      ],
+      "first_negative_coefficient": "-1/29030400"
+     }
+    }
+   ]
+  },
+  "zeros_and_poles": {
+   "description": "zeros of P_{n,n+k} and of Q_{n,n+k}, computed at a working precision of 2n+40 digits from the three term recurrence of the underlying Laguerre polynomial and polished by the Aberth iteration; each set is checked against the exact value of its first power sum",
+   "estimate_kind": "two_sided",
+   "rows": [
+    {
+     "k": 1,
+     "n": 1,
+     "min_real_part_of_a_numerator_zero": 3.0,
+     "max_modulus_of_a_numerator_zero_over_n": 3.0,
+     "max_argument_of_a_numerator_zero_over_pi_over_four": 0.0,
+     "max_real_part_of_a_pole": -2.0,
+     "max_modulus_of_a_pole_over_n": 2.449489742783178,
+     "fujiwara_bound_over_n": 6.0
+    },
+    {
+     "k": 1,
+     "n": 2,
+     "min_real_part_of_a_numerator_zero": 4.0,
+     "max_modulus_of_a_numerator_zero_over_n": 2.23606797749979,
+     "max_argument_of_a_numerator_zero_over_pi_over_four": 0.590334470601733,
+     "max_real_part_of_a_pole": -2.6810828736277523,
+     "max_modulus_of_a_pole_over_n": 2.0305990357367847,
+     "fujiwara_bound_over_n": 8.0
+    },
+    {
+     "k": 1,
+     "n": 3,
+     "min_real_part_of_a_numerator_zero": 4.6757570144915555,
+     "max_modulus_of_a_numerator_zero_over_n": 2.032461676542383,
+     "max_argument_of_a_numerator_zero_over_pi_over_four": 0.8872994246229627,
+     "max_real_part_of_a_pole": -3.212806896871534,
+     "max_modulus_of_a_pole_over_n": 1.9178834341327855,
+     "fujiwara_bound_over_n": 10.0
+    },
+    {
+     "k": 1,
+     "n": 5,
+     "min_real_part_of_a_numerator_zero": 5.644641737855458,
+     "max_modulus_of_a_numerator_zero_over_n": 1.908430069553275,
+     "max_argument_of_a_numerator_zero_over_pi_over_four": 1.1940677915279716,
+     "max_real_part_of_a_pole": -4.0388475344888,
+     "max_modulus_of_a_pole_over_n": 1.8543067242671754,
+     "fujiwara_bound_over_n": 14.0
+    },
+    {
+     "k": 1,
+     "n": 8,
+     "min_real_part_of_a_numerator_zero": 6.67178048336317,
+     "max_modulus_of_a_numerator_zero_over_n": 1.8675955048664319,
+     "max_argument_of_a_numerator_zero_over_pi_over_four": 1.4106116848029182,
+     "max_real_part_of_a_pole": -4.9661292606867775,
+     "max_modulus_of_a_pole_over_n": 1.8409065240041422,
+     "fujiwara_bound_over_n": 20.0
+    },
+    {
+     "k": 1,
+     "n": 12,
+     "min_real_part_of_a_numerator_zero": 7.679463987375028,
+     "max_modulus_of_a_numerator_zero_over_n": 1.862128399970251,
+     "max_argument_of_a_numerator_zero_over_pi_over_four": 1.5533210611285255,
+     "max_real_part_of_a_pole": -5.907187545478439,
+     "max_modulus_of_a_pole_over_n": 1.847816281415261,
+     "fujiwara_bound_over_n": 28.0
+    },
+    {
+     "k": 1,
+     "n": 20,
+     "min_real_part_of_a_numerator_zero": 9.135822713320595,
+     "max_modulus_of_a_numerator_zero_over_n": 1.8741755380108625,
+     "max_argument_of_a_numerator_zero_over_pi_over_four": 1.6865168774484864,
+     "max_real_part_of_a_pole": -7.2998470170830165,
+     "max_modulus_of_a_pole_over_n": 1.8677484400443363,
+     "fujiwara_bound_over_n": 44.0
+    },
+    {
+     "k": 1,
+     "n": 32,
+     "min_real_part_of_a_numerator_zero": 10.690882568258,
+     "max_modulus_of_a_numerator_zero_over_n": 1.8926519599243101,
+     "max_argument_of_a_numerator_zero_over_pi_over_four": 1.774064468641206,
+     "max_real_part_of_a_pole": -8.811728536931497,
+     "max_modulus_of_a_pole_over_n": 1.8896134274224943,
+     "fujiwara_bound_over_n": 68.0
+    },
+    {
+     "k": 2,
+     "n": 1,
+     "min_real_part_of_a_numerator_zero": 4.0,
+     "max_modulus_of_a_numerator_zero_over_n": 4.0,
+     "max_argument_of_a_numerator_zero_over_pi_over_four": 0.0,
+     "max_real_part_of_a_pole": -1.6870915905207666,
+     "max_modulus_of_a_pole_over_n": 3.02324545033551,
+     "fujiwara_bound_over_n": 8.0
+    },
+    {
+     "k": 2,
+     "n": 2,
+     "min_real_part_of_a_numerator_zero": 5.0,
+     "max_modulus_of_a_numerator_zero_over_n": 2.7386127875258306,
+     "max_argument_of_a_numerator_zero_over_pi_over_four": 0.5354409456024601,
+     "max_real_part_of_a_pole": -2.220980032989807,
+     "max_modulus_of_a_pole_over_n": 2.3580505341694153,
+     "fujiwara_bound_over_n": 10.0
+    },
+    {
+     "k": 2,
+     "n": 3,
+     "min_real_part_of_a_numerator_zero": 5.674341595524995,
+     "max_modulus_of_a_numerator_zero_over_n": 2.3691609563050133,
+     "max_argument_of_a_numerator_zero_over_pi_over_four": 0.8228014899031975,
+     "max_real_part_of_a_pole": -2.664731518065849,
+     "max_modulus_of_a_pole_over_n": 2.153099055265798,
+     "fujiwara_bound_over_n": 12.0
+    },
+    {
+     "k": 2,
+     "n": 5,
+     "min_real_part_of_a_numerator_zero": 6.641008742725123,
+     "max_modulus_of_a_numerator_zero_over_n": 2.11159809519953,
+     "max_argument_of_a_numerator_zero_over_pi_over_four": 1.133853081687542,
+     "max_real_part_of_a_pole": -3.3881179407680033,
+     "max_modulus_of_a_pole_over_n": 2.00774881984229,
+     "fujiwara_bound_over_n": 16.0
+    },
+    {
+     "k": 2,
+     "n": 8,
+     "min_real_part_of_a_numerator_zero": 7.666601595846946,
+     "max_modulus_of_a_numerator_zero_over_n": 1.9949472931112033,
+     "max_argument_of_a_numerator_zero_over_pi_over_four": 1.3620005534010173,
+     "max_real_part_of_a_pole": -4.234522494797001,
+     "max_modulus_of_a_pole_over_n": 1.9431142024230204,
+     "fujiwara_bound_over_n": 22.0
+    },
+    {
+     "k": 2,
+     "n": 12,
+     "min_real_part_of_a_numerator_zero": 8.673659550713769,
+     "max_modulus_of_a_numerator_zero_over_n": 1.9470695984200923,
+     "max_argument_of_a_numerator_zero_over_pi_over_four": 1.5157485681504788,
+     "max_real_part_of_a_pole": -5.1178718946197534,
+     "max_modulus_of_a_pole_over_n": 1.9190500252030673,
+     "fujiwara_bound_over_n": 30.0
+    },
+    {
+     "k": 2,
+     "n": 20,
+     "min_real_part_of_a_numerator_zero": 10.130083074674475,
+     "max_modulus_of_a_numerator_zero_over_n": 1.9250659900344016,
+     "max_argument_of_a_numerator_zero_over_pi_over_four": 1.6610071077071102,
+     "max_real_part_of_a_pole": -6.453067143944063,
+     "max_modulus_of_a_pole_over_n": 1.9123893936545115,
+     "fujiwara_bound_over_n": 46.0
+    },
+    {
+     "k": 2,
+     "n": 32,
+     "min_real_part_of_a_numerator_zero": 11.685742774205211,
+     "max_modulus_of_a_numerator_zero_over_n": 1.9243808933636493,
+     "max_argument_of_a_numerator_zero_over_pi_over_four": 1.7569100086016514,
+     "max_real_part_of_a_pole": -7.925040802769305,
+     "max_modulus_of_a_pole_over_n": 1.91835935786048,
+     "fujiwara_bound_over_n": 70.0
+    }
+   ]
+  },
+  "imaginary_axis_suprema": {
+   "description": "sup over the imaginary axis of |r'_{[n,n+k]}(it)| and of |r_{[n,n+k]}(it)|, by a grid scan with local refinement, in double precision from the root product form (validated against high precision Horner evaluation)",
+   "estimate_kind": "lower_estimate",
+   "rows": [
+    {
+     "k": 1,
+     "n": 1,
+     "sup_imaginary_axis_abs_r_prime": 1.0000000000000004,
+     "argument_t_of_the_maximum": 0.00026425203995154514,
+     "sup_imaginary_axis_abs_r": 1.0000000000000002,
+     "sup_imaginary_axis_of_(1+|t|/n)^k_abs_r": 2.7478313582157994,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 1,
+     "n": 2,
+     "sup_imaginary_axis_abs_r_prime": 1.0000000000000004,
+     "argument_t_of_the_maximum": 0.00011795773879484808,
+     "sup_imaginary_axis_abs_r": 1.0000000000000004,
+     "sup_imaginary_axis_of_(1+|t|/n)^k_abs_r": 2.502308999386115,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 1,
+     "n": 3,
+     "sup_imaginary_axis_abs_r_prime": 1.0000000000000007,
+     "argument_t_of_the_maximum": 0.0006797673486864746,
+     "sup_imaginary_axis_abs_r": 1.0000000000000007,
+     "sup_imaginary_axis_of_(1+|t|/n)^k_abs_r": 2.4730649841175167,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 1,
+     "n": 4,
+     "sup_imaginary_axis_abs_r_prime": 1.000000000000001,
+     "argument_t_of_the_maximum": 0.0002965241366084646,
+     "sup_imaginary_axis_abs_r": 1.0000000000000009,
+     "sup_imaginary_axis_of_(1+|t|/n)^k_abs_r": 2.4809675463614616,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 1,
+     "n": 6,
+     "sup_imaginary_axis_abs_r_prime": 1.0000000000000007,
+     "argument_t_of_the_maximum": 1.2885217184405016e-06,
+     "sup_imaginary_axis_abs_r": 1.0000000000000007,
+     "sup_imaginary_axis_of_(1+|t|/n)^k_abs_r": 2.516531981735447,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 1,
+     "n": 8,
+     "sup_imaginary_axis_abs_r_prime": 1.000000000000001,
+     "argument_t_of_the_maximum": 2.693758340563632e-06,
+     "sup_imaginary_axis_abs_r": 1.0000000000000009,
+     "sup_imaginary_axis_of_(1+|t|/n)^k_abs_r": 2.551892991737742,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 1,
+     "n": 12,
+     "sup_imaginary_axis_abs_r_prime": 1.000000000000001,
+     "argument_t_of_the_maximum": 0.011841166706949603,
+     "sup_imaginary_axis_abs_r": 1.0000000000000007,
+     "sup_imaginary_axis_of_(1+|t|/n)^k_abs_r": 2.6079824604858945,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 1,
+     "n": 16,
+     "sup_imaginary_axis_abs_r_prime": 1.0000000000000016,
+     "argument_t_of_the_maximum": 0.0038281224537963176,
+     "sup_imaginary_axis_abs_r": 1.0000000000000013,
+     "sup_imaginary_axis_of_(1+|t|/n)^k_abs_r": 2.6487597500352456,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 1,
+     "n": 24,
+     "sup_imaginary_axis_abs_r_prime": 1.000000000000001,
+     "argument_t_of_the_maximum": 0.19697540858565793,
+     "sup_imaginary_axis_abs_r": 1.0000000000000009,
+     "sup_imaginary_axis_of_(1+|t|/n)^k_abs_r": 2.704078777221385,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 1,
+     "n": 32,
+     "sup_imaginary_axis_abs_r_prime": 1.000000000000001,
+     "argument_t_of_the_maximum": 15.125187531255207,
+     "sup_imaginary_axis_abs_r": 1.000000000000001,
+     "sup_imaginary_axis_of_(1+|t|/n)^k_abs_r": 2.7404662064849656,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 2,
+     "n": 1,
+     "sup_imaginary_axis_abs_r_prime": 1.0277358625874127,
+     "argument_t_of_the_maximum": 1.7336222703783963,
+     "sup_imaginary_axis_abs_r": 1.0000000000000007,
+     "sup_imaginary_axis_of_(1+|t|/n)^k_abs_r": 12.108657843350956,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 2,
+     "n": 2,
+     "sup_imaginary_axis_abs_r_prime": 1.0069898399082733,
+     "argument_t_of_the_maximum": 2.6884480746791133,
+     "sup_imaginary_axis_abs_r": 1.0000000000000004,
+     "sup_imaginary_axis_of_(1+|t|/n)^k_abs_r": 8.54155425851345,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 2,
+     "n": 3,
+     "sup_imaginary_axis_abs_r_prime": 1.0020585834171893,
+     "argument_t_of_the_maximum": 3.6739456576096017,
+     "sup_imaginary_axis_abs_r": 1.0000000000000007,
+     "sup_imaginary_axis_of_(1+|t|/n)^k_abs_r": 7.691834715156124,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 2,
+     "n": 4,
+     "sup_imaginary_axis_abs_r_prime": 1.0006572221631662,
+     "argument_t_of_the_maximum": 4.664777462910485,
+     "sup_imaginary_axis_abs_r": 1.0000000000000007,
+     "sup_imaginary_axis_of_(1+|t|/n)^k_abs_r": 7.377029399334422,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 2,
+     "n": 6,
+     "sup_imaginary_axis_abs_r_prime": 1.0000761302867258,
+     "argument_t_of_the_maximum": 6.646441073512252,
+     "sup_imaginary_axis_abs_r": 1.000000000000001,
+     "sup_imaginary_axis_of_(1+|t|/n)^k_abs_r": 7.189590039984892,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 2,
+     "n": 8,
+     "sup_imaginary_axis_abs_r_prime": 1.0000096809686698,
+     "argument_t_of_the_maximum": 8.63743957326221,
+     "sup_imaginary_axis_abs_r": 1.0000000000000009,
+     "sup_imaginary_axis_of_(1+|t|/n)^k_abs_r": 7.177437568457221,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 2,
+     "n": 12,
+     "sup_imaginary_axis_abs_r_prime": 1.0000001803750957,
+     "argument_t_of_the_maximum": 12.63677279546591,
+     "sup_imaginary_axis_abs_r": 1.0000000000000016,
+     "sup_imaginary_axis_of_(1+|t|/n)^k_abs_r": 7.265341129760856,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 2,
+     "n": 16,
+     "sup_imaginary_axis_abs_r_prime": 1.0000000037250207,
+     "argument_t_of_the_maximum": 16.629438239706616,
+     "sup_imaginary_axis_abs_r": 1.000000000000002,
+     "sup_imaginary_axis_of_(1+|t|/n)^k_abs_r": 7.373424324098189,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 2,
+     "n": 24,
+     "sup_imaginary_axis_abs_r_prime": 1.0000000000018567,
+     "argument_t_of_the_maximum": 24.65877646274379,
+     "sup_imaginary_axis_abs_r": 1.0000000000000018,
+     "sup_imaginary_axis_of_(1+|t|/n)^k_abs_r": 7.558154821776757,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 2,
+     "n": 32,
+     "sup_imaginary_axis_abs_r_prime": 1.0000000000000036,
+     "argument_t_of_the_maximum": 0.055456606972444485,
+     "sup_imaginary_axis_abs_r": 1.0000000000000033,
+     "sup_imaginary_axis_of_(1+|t|/n)^k_abs_r": 7.698132400475015,
+     "estimate_kind": "lower_estimate"
+    }
+   ]
+  },
+  "weighted_half_plane_suprema": {
+   "description": "sup over x > 0, y real of x^{1+k/2}|r'(x+iy)| and of x^{k/2}|r(x+iy)|",
+   "estimate_kind": "lower_estimate",
+   "rows": [
+    {
+     "k": 1,
+     "n": 1,
+     "sup_x^{1+k/2}_abs_r_prime": 0.45677273789883643,
+     "argument_(x,y)": [
+      1.8072927736686337,
+      2.6930760543612737e-08
+     ],
+     "sup_x^{k/2}_abs_r": 0.4330127018922196,
+     "limiting_value_for_exp(-z)_of_the_first": 0.40991627894186006,
+     "limiting_value_for_exp(-z)_of_the_second": 0.4288819424803534,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 1,
+     "n": 2,
+     "sup_x^{1+k/2}_abs_r_prime": 0.42125196410001836,
+     "argument_(x,y)": [
+      1.653263435178449,
+      2.1652997170439274
+     ],
+     "sup_x^{k/2}_abs_r": 0.4294890655353685,
+     "limiting_value_for_exp(-z)_of_the_first": 0.40991627894186006,
+     "limiting_value_for_exp(-z)_of_the_second": 0.4288819424803534,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 1,
+     "n": 3,
+     "sup_x^{1+k/2}_abs_r_prime": 0.41440845097600193,
+     "argument_(x,y)": [
+      1.5836708047344605,
+      3.573302373994986
+     ],
+     "sup_x^{k/2}_abs_r": 0.42899457817558967,
+     "limiting_value_for_exp(-z)_of_the_first": 0.40991627894186006,
+     "limiting_value_for_exp(-z)_of_the_second": 0.4288819424803534,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 1,
+     "n": 4,
+     "sup_x^{1+k/2}_abs_r_prime": 0.41197890866083464,
+     "argument_(x,y)": [
+      1.5479083761524264,
+      4.898227393919882
+     ],
+     "sup_x^{k/2}_abs_r": 0.42890510751842287,
+     "limiting_value_for_exp(-z)_of_the_first": 0.40991627894186006,
+     "limiting_value_for_exp(-z)_of_the_second": 0.4288819424803534,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 1,
+     "n": 6,
+     "sup_x^{1+k/2}_abs_r_prime": 0.4104560327598446,
+     "argument_(x,y)": [
+      1.517366899339372,
+      7.52012734523761
+     ],
+     "sup_x^{k/2}_abs_r": 0.4288830761507516,
+     "limiting_value_for_exp(-z)_of_the_first": 0.40991627894186006,
+     "limiting_value_for_exp(-z)_of_the_second": 0.4288819424803534,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 1,
+     "n": 8,
+     "sup_x^{1+k/2}_abs_r_prime": 0.4100805778487826,
+     "argument_(x,y)": [
+      1.506783875578768,
+      10.155369873925057
+     ],
+     "sup_x^{k/2}_abs_r": 0.42888200375988517,
+     "limiting_value_for_exp(-z)_of_the_first": 0.40991627894186006,
+     "limiting_value_for_exp(-z)_of_the_second": 0.4288819424803534,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 1,
+     "n": 12,
+     "sup_x^{1+k/2}_abs_r_prime": 0.4099350205202992,
+     "argument_(x,y)": [
+      1.5011294339754382,
+      15.461357066308484
+     ],
+     "sup_x^{k/2}_abs_r": 0.4288819426876683,
+     "limiting_value_for_exp(-z)_of_the_first": 0.40991627894186006,
+     "limiting_value_for_exp(-z)_of_the_second": 0.4288819424803534,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 1,
+     "n": 16,
+     "sup_x^{1+k/2}_abs_r_prime": 0.4099187144504183,
+     "argument_(x,y)": [
+      1.50019446812964,
+      20.782489551473713
+     ],
+     "sup_x^{k/2}_abs_r": 0.4288819424811335,
+     "limiting_value_for_exp(-z)_of_the_first": 0.40991627894186006,
+     "limiting_value_for_exp(-z)_of_the_second": 0.4288819424803534,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 2,
+     "n": 1,
+     "sup_x^{1+k/2}_abs_r_prime": 0.5700214290228551,
+     "argument_(x,y)": [
+      2.1595221770602637,
+      0.0
+     ],
+     "sup_x^{k/2}_abs_r": 0.37118949934232764,
+     "limiting_value_for_exp(-z)_of_the_first": 0.5413411329464508,
+     "limiting_value_for_exp(-z)_of_the_second": 0.36787944117144233,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 2,
+     "n": 2,
+     "sup_x^{1+k/2}_abs_r_prime": 0.5482409015659236,
+     "argument_(x,y)": [
+      2.0767183226086714,
+      2.0924322002502165
+     ],
+     "sup_x^{k/2}_abs_r": 0.36839059449615996,
+     "limiting_value_for_exp(-z)_of_the_first": 0.5413411329464508,
+     "limiting_value_for_exp(-z)_of_the_second": 0.36787944117144233,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 2,
+     "n": 3,
+     "sup_x^{1+k/2}_abs_r_prime": 0.5437230607889433,
+     "argument_(x,y)": [
+      2.036467818726656,
+      3.414946451296903
+     ],
+     "sup_x^{k/2}_abs_r": 0.36797616444908726,
+     "limiting_value_for_exp(-z)_of_the_first": 0.5413411329464508,
+     "limiting_value_for_exp(-z)_of_the_second": 0.36787944117144233,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 2,
+     "n": 4,
+     "sup_x^{1+k/2}_abs_r_prime": 0.5422575776213655,
+     "argument_(x,y)": [
+      2.017608601759014,
+      4.630695908927245
+     ],
+     "sup_x^{k/2}_abs_r": 0.36789950895421736,
+     "limiting_value_for_exp(-z)_of_the_first": 0.5413411329464508,
+     "limiting_value_for_exp(-z)_of_the_second": 0.36787944117144233,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 2,
+     "n": 6,
+     "sup_x^{1+k/2}_abs_r_prime": 0.5415006559131131,
+     "argument_(x,y)": [
+      2.004302186167317,
+      6.981688996765134
+     ],
+     "sup_x^{k/2}_abs_r": 0.3678804300951336,
+     "limiting_value_for_exp(-z)_of_the_first": 0.5413411329464508,
+     "limiting_value_for_exp(-z)_of_the_second": 0.36787944117144233,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 2,
+     "n": 8,
+     "sup_x^{1+k/2}_abs_r_prime": 0.5413721818511212,
+     "argument_(x,y)": [
+      2.001082124020875,
+      9.2987374375903
+     ],
+     "sup_x^{k/2}_abs_r": 0.36787949478438114,
+     "limiting_value_for_exp(-z)_of_the_first": 0.5413411329464508,
+     "limiting_value_for_exp(-z)_of_the_second": 0.36787944117144233,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 2,
+     "n": 12,
+     "sup_x^{1+k/2}_abs_r_prime": 0.5413425035430389,
+     "argument_(x,y)": [
+      2.0000696857870315,
+      13.894155903935363
+     ],
+     "sup_x^{k/2}_abs_r": 0.3678794413533648,
+     "limiting_value_for_exp(-z)_of_the_first": 0.5413411329464508,
+     "limiting_value_for_exp(-z)_of_the_second": 0.36787944117144233,
+     "estimate_kind": "lower_estimate"
+    },
+    {
+     "k": 2,
+     "n": 16,
+     "sup_x^{1+k/2}_abs_r_prime": 0.5413411999746294,
+     "argument_(x,y)": [
+      2.000004485532231,
+      18.464215983004127
+     ],
+     "sup_x^{k/2}_abs_r": 0.36787944117212784,
+     "limiting_value_for_exp(-z)_of_the_first": 0.5413411329464508,
+     "limiting_value_for_exp(-z)_of_the_second": 0.36787944117144233,
+     "estimate_kind": "lower_estimate"
+    }
+   ]
+  },
+  "conditional_besov_bound": {
+   "description": "combining the proved bound sup_{Re z > 0} |r'| <= 3/2 with the observed uniform weighted tail bound sup_{x>0,y} x^{1+k/2}|r'(x+iy)| <= K gives ||r||_B <= 1 + (3/2) a + (2K/k) a^{-k/2} for every a > 0; the table reports the optimised value",
+   "estimate_kind": "upper_estimate, conditional on the weighted tail constant K, which is observed on the tested range and not proved",
+   "rows": [
+    {
+     "k": 1,
+     "uniform_weighted_tail_constant_assumed": 0.46,
+     "proved_derivative_bound_assumed": 1.5,
+     "optimal_splitting_abscissa": 0.4547576357984066,
+     "resulting_bound_on_the_besov_norm": 3.046398594538377
+    },
+    {
+     "k": 2,
+     "uniform_weighted_tail_constant_assumed": 0.58,
+     "proved_derivative_bound_assumed": 1.5,
+     "optimal_splitting_abscissa": 0.6218276079857105,
+     "resulting_bound_on_the_besov_norm": 2.8654758106309464
+    }
+   ]
+  },
+  "besov_norm": {
+   "description": "||r||_B = ||r||_{H^oo(C_+)} + int_0^oo sup_y |r'(x+iy)| dx.  The column suprema are computed on a grid in y with local refinement (a lower estimate of each column supremum) and integrated on a logarithmic grid in x with 10 points per decade from 1e-5 to 1e7, the head being bounded by the first column supremum times x and the tail by the power law x^{-1-k} that r' obeys at infinity.",
+   "convergence": "at k = 1, n = 4 the integral is 1.240412 with 8 points per decade and 1.240416 with 16, 32 and 64 points per decade, and the column suprema agree with a brute force scan over y to ten digits",
+   "estimate_kind_of_besov_norm": "two_sided",
+   "estimate_kind_of_besov_norm_lower_estimate": "lower_estimate",
+   "estimate_kind_of_H_infinity_norm": "lower_estimate",
+   "rows": [
+    {
+     "k": 1,
+     "n": 1,
+     "H_infinity_norm": 1.0000000000000002,
+     "besov_seminorm_integral": 1.2315102557940873,
+     "besov_norm": 2.2315102557940873,
+     "besov_norm_lower_estimate": 2.100000860569081,
+     "column_supremum_at_x_equal_1": 0.3801652892561984
+    },
+    {
+     "k": 1,
+     "n": 2,
+     "H_infinity_norm": 1.0000000000000004,
+     "besov_seminorm_integral": 1.2209799598012177,
+     "besov_norm": 2.220979959801218,
+     "besov_norm_lower_estimate": 2.0905948986722667,
+     "column_supremum_at_x_equal_1": 0.36907603856514565
+    },
+    {
+     "k": 1,
+     "n": 4,
+     "H_infinity_norm": 1.0000000000000007,
+     "besov_seminorm_integral": 1.2404165742476918,
+     "besov_norm": 2.2404165742476927,
+     "besov_norm_lower_estimate": 2.107955935267498,
+     "column_supremum_at_x_equal_1": 0.3679197704654572
+    },
+    {
+     "k": 1,
+     "n": 8,
+     "H_infinity_norm": 1.0000000000000009,
+     "besov_seminorm_integral": 1.2648036702406933,
+     "besov_norm": 2.264803670240694,
+     "besov_norm_lower_estimate": 2.129738688509934,
+     "column_supremum_at_x_equal_1": 0.3678795415222624
+    },
+    {
+     "k": 1,
+     "n": 16,
+     "H_infinity_norm": 1.0000000000000016,
+     "besov_seminorm_integral": 1.2835998796907393,
+     "besov_norm": 2.283599879690741,
+     "besov_norm_lower_estimate": 2.1465272277301803,
+     "column_supremum_at_x_equal_1": 0.36787944117268156
+    },
+    {
+     "k": 1,
+     "n": 32,
+     "H_infinity_norm": 1.0000000000000013,
+     "besov_seminorm_integral": 1.2951829659434972,
+     "besov_norm": 2.2951829659434986,
+     "besov_norm_lower_estimate": 2.1568722214559477,
+     "column_supremum_at_x_equal_1": 0.3678794411714427
+    },
+    {
+     "k": 2,
+     "n": 1,
+     "H_infinity_norm": 1.0000000000000004,
+     "besov_seminorm_integral": 1.0673633016148658,
+     "besov_norm": 2.0673633016148663,
+     "besov_norm_lower_estimate": 1.9533812149279282,
+     "column_supremum_at_x_equal_1": 0.36984589754269076
+    },
+    {
+     "k": 2,
+     "n": 2,
+     "H_infinity_norm": 1.0000000000000004,
+     "besov_seminorm_integral": 1.058502001266869,
+     "besov_norm": 2.0585020012668696,
+     "besov_norm_lower_estimate": 1.9454663208670468,
+     "column_supremum_at_x_equal_1": 0.367960402305766
+    },
+    {
+     "k": 2,
+     "n": 4,
+     "H_infinity_norm": 1.0000000000000007,
+     "besov_seminorm_integral": 1.0580524791021397,
+     "besov_norm": 2.05805247910214,
+     "besov_norm_lower_estimate": 1.9450648612427435,
+     "column_supremum_at_x_equal_1": 0.3678798729866336
+    },
+    {
+     "k": 2,
+     "n": 8,
+     "H_infinity_norm": 1.000000000000001,
+     "besov_seminorm_integral": 1.0600894526833817,
+     "besov_norm": 2.060089452683383,
+     "besov_norm_lower_estimate": 1.9468843355301604,
+     "column_supremum_at_x_equal_1": 0.36787944119885674
+    },
+    {
+     "k": 2,
+     "n": 16,
+     "H_infinity_norm": 1.0000000000000016,
+     "besov_seminorm_integral": 1.0617051414614553,
+     "besov_norm": 2.0617051414614567,
+     "besov_norm_lower_estimate": 1.9483275029769676,
+     "column_supremum_at_x_equal_1": 0.3678794411714429
+    },
+    {
+     "k": 2,
+     "n": 32,
+     "H_infinity_norm": 1.0000000000000033,
+     "besov_seminorm_integral": 1.0624168330451302,
+     "besov_norm": 2.0624168330451336,
+     "besov_norm_lower_estimate": 1.9489632009301476,
+     "column_supremum_at_x_equal_1": 0.3678794411714434
+    }
+   ]
+  },
+  "hille_phillips_norm": {
+   "description": "||r_{[n,n+k]}||_{LM} = L^1(0,oo) norm of the inverse Laplace transform g_n(s) = sum_i (P(w_i)/Q'(w_i)) exp(w_i s), computed by locating the sign changes of g_n and summing the exact antiderivative between them.  The scan uses a piecewise uniform grid whose step doubles from 1/(40(n+1)^2) near the origin, where the density has a thin layer, to one twenty-fifth of the shortest oscillation; the value is stable in its first nine significant figures under a fourfold refinement of either grid parameter.  The working precision is 4n+60 decimal digits, and every reported value passed the assertion that the integral of g_n over the positive half-line equals 1 to within 1e-20.",
+   "estimate_kind": "lower_estimate",
+   "estimate_kind_note": "a missed pair of sign changes or the truncation of the half-line can only decrease the computed total variation, and the truncation tail is below 1e-25 by construction",
+   "rows": [
+    {
+     "k": 1,
+     "n": 1,
+     "digits_used": 64,
+     "largest_partial_fraction_residue": "3.67423",
+     "largest_real_part_of_a_pole": -2.0,
+     "mass_defect": "9.49557e-66",
+     "denominator_root_residual": "0.0",
+     "status": "computed",
+     "hille_phillips_norm": 1.373741114078837,
+     "hille_phillips_norm_20_digits": "1.3737411140788370002",
+     "number_of_sign_changes_of_the_density": 21,
+     "truncation_point": 30.549306144334054,
+     "grid_points": 1200,
+     "grid_blocks": 5,
+     "finest_step": 0.00625,
+     "coarsest_step": 0.1,
+     "sup_norm_of_the_density": 2.0,
+     "L2_norm_squared_of_r_on_the_axis": 7.853981633974483,
+     "L2_norm_squared_of_r_prime_on_the_axis": 4.516039439535327,
+     "carlson_half_line_upper_bound": 1.7256269073918757,
+     "L2_over_L_infinity_lower_bound_of_the_density": 0.625
+    },
+    {
+     "k": 1,
+     "n": 2,
+     "digits_used": 68,
+     "largest_partial_fraction_residue": "18.2975",
+     "largest_real_part_of_a_pole": -2.6810828736277523,
+     "mass_defect": "9.27302e-69",
+     "denominator_root_residual": "1.563e-67",
+     "status": "computed",
+     "hille_phillips_norm": 1.6226419448510705,
+     "hille_phillips_norm_20_digits": "1.6226419448510705448",
+     "number_of_sign_changes_of_the_density": 24,
+     "truncation_point": 23.465623571758318,
+     "grid_points": 1234,
+     "grid_blocks": 6,
+     "finest_step": 0.002777777777777778,
+     "coarsest_step": 0.08239080912232967,
+     "sup_norm_of_the_density": 3.0,
+     "L2_norm_squared_of_r_on_the_axis": 12.851969946503699,
+     "L2_norm_squared_of_r_prime_on_the_axis": 8.059477434427647,
+     "carlson_half_line_upper_bound": 2.255818471008823,
+     "L2_over_L_infinity_lower_bound_of_the_density": 0.6818181818181818
+    },
+    {
+     "k": 1,
+     "n": 3,
+     "digits_used": 72,
+     "largest_partial_fraction_residue": "61.5268",
+     "largest_real_part_of_a_pole": -3.212806896871534,
+     "mass_defect": "3.88404e-71",
+     "denominator_root_residual": "2.192e-70",
+     "status": "computed",
+     "hille_phillips_norm": 1.8145114713438693,
+     "hille_phillips_norm_20_digits": "1.8145114713438692463",
+     "number_of_sign_changes_of_the_density": 37,
+     "truncation_point": 20.114268286091747,
+     "grid_points": 1440,
+     "grid_blocks": 6,
+     "finest_step": 0.0015625,
+     "coarsest_step": 0.05,
+     "sup_norm_of_the_density": 4.0,
+     "L2_norm_squared_of_r_on_the_axis": 17.962816059638413,
+     "L2_norm_squared_of_r_prime_on_the_axis": 11.818716895023995,
+     "carlson_half_line_upper_bound": 2.6991137665149725,
+     "L2_over_L_infinity_lower_bound_of_the_density": 0.7147177419354839
+    },
+    {
+     "k": 1,
+     "n": 4,
+     "digits_used": 76,
+     "largest_partial_fraction_residue": "273.343",
+     "largest_real_part_of_a_pole": -3.655694325463572,
+     "mass_defect": "1.76869e-74",
+     "denominator_root_residual": "1.5e-72",
+     "status": "computed",
+     "hille_phillips_norm": 1.9733905588769407,
+     "hille_phillips_norm_20_digits": "1.9733905588769406476",
+     "number_of_sign_changes_of_the_density": 39,
+     "truncation_point": 18.12953157639914,
+     "grid_points": 1519,
+     "grid_blocks": 7,
+     "finest_step": 0.001,
+     "coarsest_step": 0.03840732232247314,
+     "sup_norm_of_the_density": 5.0,
+     "L2_norm_squared_of_r_on_the_axis": 23.132674788510467,
+     "L2_norm_squared_of_r_prime_on_the_axis": 15.689738307946211,
+     "carlson_half_line_upper_bound": 3.086351532315335,
+     "L2_over_L_infinity_lower_bound_of_the_density": 0.7363359079057411
+    },
+    {
+     "k": 1,
+     "n": 6,
+     "digits_used": 84,
+     "largest_partial_fraction_residue": "3961.99",
+     "largest_real_part_of_a_pole": -4.378693561506806,
+     "mass_defect": "4.11805e-81",
+     "denominator_root_residual": "2.576e-77",
+     "status": "computed",
+     "hille_phillips_norm": 2.232177173539672,
+     "hille_phillips_norm_20_digits": "2.2321771735396719008",
+     "number_of_sign_changes_of_the_density": 54,
+     "truncation_point": 15.866922397287711,
+     "grid_points": 1770,
+     "grid_blocks": 7,
+     "finest_step": 0.0005102040816326531,
+     "coarsest_step": 0.02471337190548936,
+     "sup_norm_of_the_density": 7.0,
+     "L2_norm_squared_of_r_on_the_axis": 33.56771623545017,
+     "L2_norm_squared_of_r_prime_on_the_axis": 23.613596380132282,
+     "carlson_half_line_upper_bound": 3.75194086613162,
+     "L2_over_L_infinity_lower_bound_of_the_density": 0.7632097095968519
+    },
+    {
+     "k": 1,
+     "n": 8,
+     "digits_used": 92,
+     "largest_partial_fraction_residue": "56848.5",
+     "largest_real_part_of_a_pole": -4.9661292606867775,
+     "mass_defect": "5.66053e-86",
+     "denominator_root_residual": "1.07e-81",
+     "status": "computed",
+     "hille_phillips_norm": 2.4428624592192345,
+     "hille_phillips_norm_20_digits": "2.4428624592192342957",
+     "number_of_sign_changes_of_the_density": 68,
+     "truncation_point": 14.616230922332127,
+     "grid_points": 1989,
+     "grid_blocks": 7,
+     "finest_step": 0.00030864197530864197,
+     "coarsest_step": 0.01812716225015209,
+     "sup_norm_of_the_density": 9.0,
+     "L2_norm_squared_of_r_on_the_axis": 44.0727086750055,
+     "L2_norm_squared_of_r_prime_on_the_axis": 31.672837147513697,
+     "carlson_half_line_upper_bound": 4.322143479556304,
+     "L2_over_L_infinity_lower_bound_of_the_density": 0.7793766045640202
+    },
+    {
+     "k": 1,
+     "n": 12,
+     "digits_used": 108,
+     "largest_partial_fraction_residue": "1.15678e+7",
+     "largest_real_part_of_a_pole": -5.907187545478439,
+     "mass_defect": "1.25038e-97",
+     "denominator_root_residual": "5.067e-90",
+     "status": "computed",
+     "hille_phillips_norm": 2.7828844086984286,
+     "hille_phillips_norm_20_digits": "2.7828844086984286061",
+     "number_of_sign_changes_of_the_density": 96,
+     "truncation_point": 13.312929184470079,
+     "grid_points": 2429,
+     "grid_blocks": 8,
+     "finest_step": 0.00014792899408284024,
+     "coarsest_step": 0.01175940123091646,
+     "sup_norm_of_the_density": 13.0,
+     "L2_norm_squared_of_r_on_the_axis": 65.18608672433338,
+     "L2_norm_squared_of_r_prime_on_the_axis": 47.99622800372144,
+     "carlson_half_line_upper_bound": 5.288414735078205,
+     "L2_over_L_infinity_lower_bound_of_the_density": 0.7980529171534333
+    },
+    {
+     "k": 1,
+     "n": 16,
+     "digits_used": 124,
+     "largest_partial_fraction_residue": "2.33879e+9",
+     "largest_real_part_of_a_pole": -6.661408844471993,
+     "mass_defect": "9.77768e-109",
+     "denominator_root_residual": "3.372e-98",
+     "status": "computed",
+     "hille_phillips_norm": 3.058748899172591,
+     "hille_phillips_norm_20_digits": "3.0587488991725910169",
+     "number_of_sign_changes_of_the_density": 124,
+     "truncation_point": 12.694354917293154,
+     "grid_points": 2840,
+     "grid_blocks": 8,
+     "finest_step": 8.650519031141868e-05,
+     "coarsest_step": 0.008674142428020419,
+     "sup_norm_of_the_density": 17.0,
+     "L2_norm_squared_of_r_on_the_axis": 86.37073420176611,
+     "L2_norm_squared_of_r_prime_on_the_axis": 64.46461908865496,
+     "carlson_half_line_upper_bound": 6.108112259054474,
+     "L2_over_L_infinity_lower_bound_of_the_density": 0.8086076050992531
+    },
+    {
+     "k": 1,
+     "n": 24,
+     "digits_used": 156,
+     "largest_partial_fraction_residue": "9.49425e+13",
+     "largest_real_part_of_a_pole": -7.858370880827246,
+     "mass_defect": "6.60101e-132",
+     "denominator_root_residual": "6.394e-112",
+     "status": "computed",
+     "hille_phillips_norm": 3.504455677759656,
+     "hille_phillips_norm_20_digits": "3.5044556777596558858",
+     "number_of_sign_changes_of_the_density": 182,
+     "truncation_point": 12.237719045451206,
+     "grid_points": 3647,
+     "grid_blocks": 9,
+     "finest_step": 4e-05,
+     "coarsest_step": 0.005668712187155419,
+     "sup_norm_of_the_density": 25.0,
+     "L2_norm_squared_of_r_on_the_axis": 128.83988158135574,
+     "L2_norm_squared_of_r_prime_on_the_axis": 97.61139136659908,
+     "carlson_half_line_upper_bound": 7.488118477866034,
+     "L2_over_L_infinity_lower_bound_of_the_density": 0.8202201608418883
+    },
+    {
+     "k": 1,
+     "n": 32,
+     "digits_used": 188,
+     "largest_partial_fraction_residue": "3.84017e+18",
+     "largest_real_part_of_a_pole": -8.811728536931497,
+     "mass_defect": "6.02013e-155",
+     "denominator_root_residual": "1.663e-124",
+     "status": "computed",
+     "hille_phillips_norm": 3.867431929498839,
+     "hille_phillips_norm_20_digits": "3.8674319294988391927",
+     "number_of_sign_changes_of_the_density": 245,
+     "truncation_point": 12.20941589265442,
+     "grid_points": 4492,
+     "grid_blocks": 9,
+     "finest_step": 2.295684113865932e-05,
+     "coarsest_step": 0.004201244535962616,
+     "sup_norm_of_the_density": 33.0,
+     "L2_norm_squared_of_r_on_the_axis": 171.3754481188087,
+     "L2_norm_squared_of_r_prime_on_the_axis": 130.9023342274592,
+     "carlson_half_line_upper_bound": 8.653842778349969,
+     "L2_over_L_infinity_lower_bound_of_the_density": 0.8265227179605169
+    },
+    {
+     "k": 1,
+     "n": 48,
+     "digits_used": 252,
+     "largest_partial_fraction_residue": "6.25873e+27",
+     "largest_real_part_of_a_pole": -10.318955345415679,
+     "mass_defect": "8.02449e-201",
+     "denominator_root_residual": "1.429e-147",
+     "status": "computed",
+     "hille_phillips_norm": 4.457201964482125,
+     "hille_phillips_norm_20_digits": "4.4572019644821244155",
+     "number_of_sign_changes_of_the_density": 384,
+     "truncation_point": 12.608106587000078,
+     "grid_points": 6263,
+     "grid_blocks": 10,
+     "finest_step": 1.0412328196584756e-05,
+     "coarsest_step": 0.002761785132336366,
+     "sup_norm_of_the_density": 49.0,
+     "L2_norm_squared_of_r_on_the_axis": 256.5369419656636,
+     "L2_norm_squared_of_r_prime_on_the_axis": 197.6876167528138,
+     "carlson_half_line_upper_bound": 10.611269555906757,
+     "L2_over_L_infinity_lower_bound_of_the_density": 0.8332473959084499
+    },
+    {
+     "k": 1,
+     "n": 64,
+     "digits_used": 316,
+     "largest_partial_fraction_residue": "1.01808e+37",
+     "largest_real_part_of_a_pole": -11.516752233000911,
+     "mass_defect": "3.09643e-247",
+     "denominator_root_residual": "5.847e-169",
+     "status": "computed",
+     "hille_phillips_norm": 4.940549700185201,
+     "hille_phillips_norm_20_digits": "4.9405497001852010255",
+     "number_of_sign_changes_of_the_density": 540,
+     "truncation_point": 13.229972964428354,
+     "grid_points": 8247,
+     "grid_blocks": 10,
+     "finest_step": 5.917159763313609e-06,
+     "coarsest_step": 0.0020542689780187083,
+     "sup_norm_of_the_density": 65.0,
+     "L2_norm_squared_of_r_on_the_axis": 341.75740049553264,
+     "L2_norm_squared_of_r_prime_on_the_axis": 264.6100000345563,
+     "carlson_half_line_upper_bound": 12.262133704305574,
+     "L2_over_L_infinity_lower_bound_of_the_density": 0.8368058404169321
+    },
+    {
+     "k": 2,
+     "n": 4,
+     "digits_used": 76,
+     "largest_partial_fraction_residue": "316.293",
+     "largest_real_part_of_a_pole": -3.0482060435208163,
+     "mass_defect": "9.93505e-74",
+     "denominator_root_residual": "1.066e-71",
+     "status": "computed",
+     "hille_phillips_norm": 1.6000190098772415,
+     "hille_phillips_norm_20_digits": "1.6000190098772415443",
+     "number_of_sign_changes_of_the_density": 54,
+     "truncation_point": 21.638364834739985,
+     "grid_points": 1639,
+     "grid_blocks": 7,
+     "finest_step": 0.001,
+     "coarsest_step": 0.03284556669650833,
+     "sup_norm_of_the_density": 3.040914841246819,
+     "L2_norm_squared_of_r_on_the_axis": 18.43759886718549,
+     "L2_norm_squared_of_r_prime_on_the_axis": 16.985047960382236,
+     "carlson_half_line_upper_bound": 2.9745946128907694,
+     "L2_over_L_infinity_lower_bound_of_the_density": 0.9649842733691745
+    },
+    {
+     "k": 2,
+     "n": 8,
+     "digits_used": 92,
+     "largest_partial_fraction_residue": "70012.6",
+     "largest_real_part_of_a_pole": -4.234522494797001,
+     "mass_defect": "1.38248e-85",
+     "denominator_root_residual": "3.185e-80",
+     "status": "computed",
+     "hille_phillips_norm": 1.8816171148683287,
+     "hille_phillips_norm_20_digits": "1.8816171148683286523",
+     "number_of_sign_changes_of_the_density": 84,
+     "truncation_point": 17.04019778016201,
+     "grid_points": 2177,
+     "grid_blocks": 7,
+     "finest_step": 0.00030864197530864197,
+     "coarsest_step": 0.016803281180584273,
+     "sup_norm_of_the_density": 5.482311795611355,
+     "L2_norm_squared_of_r_on_the_axis": 34.758114485837424,
+     "L2_norm_squared_of_r_prime_on_the_axis": 32.185332921906344,
+     "carlson_half_line_upper_bound": 4.089437319388052,
+     "L2_over_L_infinity_lower_bound_of_the_density": 1.0090498204431568
+    },
+    {
+     "k": 2,
+     "n": 16,
+     "digits_used": 124,
+     "largest_partial_fraction_residue": "3.01808e+9",
+     "largest_real_part_of_a_pole": -5.837762434870396,
+     "mass_defect": "5.83625e-108",
+     "denominator_root_residual": "1.115e-95",
+     "status": "computed",
+     "hille_phillips_norm": 2.251100045949812,
+     "hille_phillips_norm_20_digits": "2.251100045949812151",
+     "number_of_sign_changes_of_the_density": 144,
+     "truncation_point": 14.397474158427714,
+     "grid_points": 3086,
+     "grid_blocks": 8,
+     "finest_step": 8.650519031141868e-05,
+     "coarsest_step": 0.008364829291814087,
+     "sup_norm_of_the_density": 10.424612853203108,
+     "L2_norm_squared_of_r_on_the_axis": 68.09752604639675,
+     "L2_norm_squared_of_r_prime_on_the_axis": 63.71856422149248,
+     "carlson_half_line_upper_bound": 5.738974976282293,
+     "L2_over_L_infinity_lower_bound_of_the_density": 1.039660468473224
+    },
+    {
+     "k": 2,
+     "n": 32,
+     "digits_used": 188,
+     "largest_partial_fraction_residue": "5.10339e+18",
+     "largest_real_part_of_a_pole": -7.925040802769305,
+     "mass_defect": "9.74739e-155",
+     "denominator_root_residual": "2.352e-122",
+     "status": "computed",
+     "hille_phillips_norm": 2.724443459781865,
+     "hille_phillips_norm_20_digits": "2.7244434597818647789",
+     "number_of_sign_changes_of_the_density": 275,
+     "truncation_point": 13.503277363799857,
+     "grid_points": 4851,
+     "grid_blocks": 9,
+     "finest_step": 2.295684113865932e-05,
+     "coarsest_step": 0.0041286635028393685,
+     "sup_norm_of_the_density": 20.39767851591906,
+     "L2_norm_squared_of_r_on_the_axis": 135.58059611856825,
+     "L2_norm_squared_of_r_prime_on_the_axis": 128.04764633166448,
+     "carlson_half_line_upper_bound": 8.116658744514082,
+     "L2_over_L_infinity_lower_bound_of_the_density": 1.0578812703012013
+    }
+   ]
+  },
+  "hille_phillips_growth_fit": {
+   "k=1": {
+    "n_range": [
+     4,
+     64
+    ],
+    "fitted_exponent": 0.33150318564200837,
+    "fitted_constant": 1.2303693752424736,
+    "ratio_to_sqrt_n": [
+     {
+      "n": 4,
+      "norm_over_sqrt_n": 0.9866952794384704,
+      "norm_over_n_to_the_one_third": 1.243158152396433,
+      "norm_over_log_n_plus_one": 1.2261364937603598
+     },
+     {
+      "n": 6,
+      "norm_over_sqrt_n": 0.9112825151100289,
+      "norm_over_n_to_the_one_third": 1.2284144389452054,
+      "norm_over_log_n_plus_one": 1.1471121493576328
+     },
+     {
+      "n": 8,
+      "norm_over_sqrt_n": 0.8636823052099832,
+      "norm_over_n_to_the_one_third": 1.2214312296096173,
+      "norm_over_log_n_plus_one": 1.111794617817725
+     },
+     {
+      "n": 12,
+      "norm_over_sqrt_n": 0.8033495312428252,
+      "norm_over_n_to_the_one_third": 1.2155367275290867,
+      "norm_over_log_n_plus_one": 1.0849666098096284
+     },
+     {
+      "n": 16,
+      "norm_over_sqrt_n": 0.7646872247931478,
+      "norm_over_n_to_the_one_third": 1.2138653050632857,
+      "norm_over_log_n_plus_one": 1.0796041553275628
+     },
+     {
+      "n": 24,
+      "norm_over_sqrt_n": 0.715344019725879,
+      "norm_over_n_to_the_one_third": 1.2149269273183763,
+      "norm_over_log_n_plus_one": 1.088720369603928
+     },
+     {
+      "n": 32,
+      "norm_over_sqrt_n": 0.6836718357815007,
+      "norm_over_n_to_the_one_third": 1.218164724252783,
+      "norm_over_log_n_plus_one": 1.1060842459258942
+     },
+     {
+      "n": 48,
+      "norm_over_sqrt_n": 0.6433416885065709,
+      "norm_over_n_to_the_one_third": 1.2264463850291825,
+      "norm_over_log_n_plus_one": 1.1452743505772802
+     },
+     {
+      "n": 64,
+      "norm_over_sqrt_n": 0.6175687125231502,
+      "norm_over_n_to_the_one_third": 1.2351374250463005,
+      "norm_over_log_n_plus_one": 1.1835388958314639
+     }
+    ]
+   },
+   "k=2": {
+    "n_range": [
+     4,
+     32
+    ],
+    "fitted_exponent": 0.2562274603669419,
+    "fitted_constant": 1.11331925135007,
+    "ratio_to_sqrt_n": [
+     {
+      "n": 4,
+      "norm_over_sqrt_n": 0.8000095049386208,
+      "norm_over_n_to_the_one_third": 1.0079488153881448,
+      "norm_over_log_n_plus_one": 0.9941477067962108
+     },
+     {
+      "n": 8,
+      "norm_over_sqrt_n": 0.665252110760031,
+      "norm_over_n_to_the_one_third": 0.9408085574341644,
+      "norm_over_log_n_plus_one": 0.8563608537227843
+     },
+     {
+      "n": 16,
+      "norm_over_sqrt_n": 0.562775011487453,
+      "norm_over_n_to_the_one_third": 0.8933496452565984,
+      "norm_over_log_n_plus_one": 0.7945395466502314
+     },
+     {
+      "n": 32,
+      "norm_over_sqrt_n": 0.4816181113427739,
+      "norm_over_n_to_the_one_third": 0.858145916056897,
+      "norm_over_log_n_plus_one": 0.7791899236274491
+     }
+    ]
+   }
+  },
+  "hille_phillips_precision_trap": {
+   "description": "two deliberately underprecise runs illustrating catastrophic cancellation in the partial-fraction sum at 17 digits for n = 32 and 90 digits for n = 96.  Both are rejected by the conservation check int_0^oo g_n = 1 and reported as not_computed.",
+   "rows": [
+    {
+     "case": "k = 1, n = 32 at 17 digits (IEEE-754 double precision)",
+     "status": "not_computed",
+     "reason": "the integral of the inverse Laplace transform over the positive half-line failed the sanity check: mass defect 1.73097e+16 exceeds 1.0e-20",
+     "mass_defect": "1.73097e+16",
+     "largest_partial_fraction_residue": "3.18725e+18",
+     "value_that_this_precision_would_have_returned_had_the_assertion_been_waived": 1.4362273993627338e+16,
+     "diagnostics_of_that_waived_value": {
+      "sign_changes_on_a_uniform_grid_of_6000_points": 217,
+      "largest_partial_fraction_residue": "3.18725e+18"
+     },
+     "reference_value_at_4n_plus_60_digits": 3.867431929498839,
+     "ratio_of_the_waived_value_to_the_reference": 3713646227120143.0
+    },
+    {
+     "case": "k = 1, n = 96 at 90 digits",
+     "status": "not_computed",
+     "reason": "the integral of the inverse Laplace transform over the positive half-line failed the sanity check: mass defect 3.99899e+53 exceeds 1.0e-20",
+     "mass_defect": "3.99899e+53",
+     "largest_partial_fraction_residue": "2.68849e+55",
+     "value_that_this_precision_would_have_returned_had_the_assertion_been_waived": 4.030912139960721e+53,
+     "diagnostics_of_that_waived_value": {
+      "sign_changes_on_a_uniform_grid_of_6000_points": 808,
+      "largest_partial_fraction_residue": "2.68849e+55"
+     },
+     "reference_value_at_4n_plus_60_digits": "not computed in the standard table (4n+60 = 444 digits)",
+     "ratio_of_the_waived_value_to_the_reference": null
+    }
+   ],
+   "working_precision_formula": "4n + 60"
+  }
+ },
+ "timings_seconds": {
+  "section_exact": 0.03,
+  "section_coefficient_signs": 0.05,
+  "section_zeros_and_poles": 3.74,
+  "section_derivative_and_tail": 1.66,
+  "section_besov": 8.31,
+  "section_hille_phillips": 78.07,
+  "section_blaschke": 0.06,
+  "total": 91.91
+ }
+}

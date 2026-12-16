@@ -1,0 +1,1361 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amssymb,mathtools}
+\usepackage{booktabs,longtable,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\tolerance=1500
+\emergencystretch=3em
+\hyphenpenalty=400
+
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\Cp}{\mathbb{C}_+}
+\newcommand{\BB}{\mathcal{B}}
+\newcommand{\LM}{\mathcal{L}\mathcal{M}}
+\newcommand{\Pp}{P_{n,n+k}}
+\newcommand{\Qq}{Q_{n,n+k}}
+\newcommand{\rnk}{r_{[n,n+k]}}
+\DeclareMathOperator{\re}{Re}
+\DeclareMathOperator{\im}{Im}
+\DeclareMathOperator{\lead}{lead}
+\DeclareMathOperator{\diag}{diag}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+
+\title[Uniform Besov bounds for subdiagonal Pad\'e approximants]{Uniform Besov-algebra bounds for the first two subdiagonal Pad\'e approximants of the exponential}
+\author{Dmitry Serikov}
+\email{dmitry.serikoff@gmail.com}
+\subjclass[2020]{Primary 41A21, 47A60; Secondary 30E10, 30H99, 47D06, 65L05, 68V20}
+\keywords{Pad\'e approximant of the exponential, subdiagonal approximant, A-stability, analytic Besov algebra, functional calculus for semigroup generators, Blaschke product, three-term recurrence, Kummer's equation, Hille--Phillips algebra, Carlson's inequality}
+
+\begin{document}
+
+\begin{abstract}
+Let $\rnk=\Pp/\Qq$ denote the $k$-th subdiagonal Pad\'e approximant of $e^{-z}$, and let
+$\norm f_{\BB}=\norm f_{H^\infty(\Cp)}+\int_0^\infty\sup_{y\in\RR}\abs{f'(x+iy)}\,dx$
+be the norm of the analytic Besov algebra introduced by Batty, Gomilko, and Tomilov. Answering an open question of Gomilko and Tomilov, we prove unconditionally that $\norm{\rnk}_{\BB}\le 269/2$ for $k\in\{1,2\}$ and every $n\ge1$; since $\norm{\rnk}_{H^\infty(\Cp)}\le1$, the seminorm $\norm{\rnk}_{\BB_0}$ is bounded by $267/2$. The argument avoids asymptotic root estimates altogether and rests on two elementary algebraic mechanisms. First, rescaling the Pad\'e denominators along a fixed total-degree diagonal yields a monic three-term recurrence corresponding to a real diagonal matrix perturbed by a skew-symmetric tridiagonal one. Taking real parts of the associated quadratic form eliminates the off-diagonal coupling at once, giving for all $n\ge1$ that every zero of $\Pp$ has real part at least $k+2$, every pole of $\rnk$ lies in the open left half-plane when $k\le2$, and every zero or pole has modulus at most $4n+2k+1$. Second, Kummer's confluent differential equation for $P_{p,q}$ induces a closed three-variable differential system for $P_{p,q}(z)P_{p,q}(-z)$ that yields a two-term hypergeometric recursion for the coefficients of $\abs{P_{p,q}(it)}^2$; this proves their strict positivity for $p\le q$ and, together with the Pad\'e--Wronskian identity, implies the uniform boundary derivative estimate $\sup_{t\in\RR}\abs{\rnk'(it)}\le3/2$. In the smaller Hille--Phillips algebra $\LM$ of Laplace transforms of finite measures we obtain the upper bound $\norm{\rnk}_{\LM}\le16\,n^{1/2}$ modulo a standard Plancherel bridge stated explicitly as an unformalized hypothesis; numerical experiments over $n\le64$ exhibit slower pre-asymptotic growth near $n^{1/3}$, leaving the sharp $\LM$-growth exponent open. All proofs of the Pad\'e and Besov bounds and of Carlson's inequality are formalized in Lean~4 using Mathlib; only the Plancherel bridge, the standard operator-calculus corollary, and the illustrative numerical computations are paper-level.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+\subsection*{Motivation and main result}
+For a bounded holomorphic function $f$ on the open right half-plane $\Cp=\{z\in\CC:\re z>0\}$, define
+\begin{equation}\label{eq:bnorm}
+\norm f_{\BB_0}=\int_0^\infty\sup_{y\in\RR}\abs{f'(x+iy)}\,dx,
+\qquad
+\norm f_{\BB}=\norm f_{H^\infty(\Cp)}+\norm f_{\BB_0},
+\end{equation}
+where $\norm f_{H^\infty(\Cp)}=\sup_{\re z>0}\abs{f(z)}$. Equipped with $\norm\cdot_{\BB}$, the space $\BB=\{f\in H^\infty(\Cp):\norm f_{\BB}<\infty\}$ is a Banach algebra, the analytic Besov algebra developed by Batty, Gomilko, and Tomilov \cite{BattyGomilkoTomilov2021}. Its significance in semigroup theory stems from the fact that every generator $-A$ of a bounded $C_0$-semigroup on a Hilbert space---and a broad class of generators on Banach spaces---admits a bounded $\BB$-functional calculus $\norm{f(A)}\le C_A\norm f_{\BB}$, strictly extending the classical Hille--Phillips calculus while bypassing Fourier-multiplier restrictions.
+
+When one uses the $\BB$-calculus to quantify rational time-discretization schemes for $e^{-tA}$, the central analytical task is to control the $\BB$-norm (or the dilation-invariant seminorm $\norm\cdot_{\BB_0}$) of the approximating rational functions uniformly in their degree. Let $\rnk=\Pp/\Qq$ be the $(n,n+k)$ subdiagonal Pad\'e approximant of $e^{-z}$, normalized by $\Pp(0)=\Qq(0)=1$ (Section~\ref{sec:basics}). In their study of rational approximation of operator semigroups via the $\BB$-calculus \cite{GomilkoTomilov2024} (quoting the remark following Lemma~2.13 in the preprint version \texttt{arXiv:2403.14411v2}), Gomilko and Tomilov noted a logarithmic factor $\log(n+1)$ in their convergence rate for the first subdiagonal scheme and observed:
+\begin{quote}
+``We do not know whether $\log(n+1)$ in (2.45) can be omitted. This would follow from the estimate $\sup_{n\ge1}\norm{r_{[n,n+1]}}_{\BB_0}<\infty$. Unfortunately, at the moment, this bound is out of reach as well.''
+\end{quote}
+Why is such a uniform bound delicate? On the imaginary axis $\rnk(it)$ approximates the oscillatory phase $e^{-it}$ to order $2n+k$ near the origin before decaying like $\abs t^{-k}$ at infinity. Inside the right half-plane, however, individual vertical slices $\sup_{y\in\RR}\abs{\rnk'(x+iy)}$ feel the competition between high-frequency rational tails (for $\abs y\gg n$) and exponential damping created by the zeros of $\Pp$ (for $\abs y\lesssim n$). If one tries to control the zeros and poles using deep asymptotic theorems such as those of Saff and Varga \cite{SaffVarga1975}, one only obtains behavior for sufficiently large $n$ and faces substantial analytic overhead; conversely, naive coefficient bounds such as Fujiwara's or Gershgorin's inequality on the companion matrix yield $2n(n+k+1)=\Theta(n^2)$ and thus overestimate the $\Theta(n)$ root moduli by a linear factor $\Theta(n)$, destroying uniform integrability in $x$.
+
+The purpose of this paper is to show that both the first and second subdiagonal Pad\'e approximants ($k=1$ and $k=2$) are uniformly bounded in $\BB$ for all $n\ge1$, and that the entire proof can be carried out by completely elementary, non-asymptotic algebra.
+
+\begin{theorem}\label{thm:main}
+For $k\in\{1,2\}$ and every integer $n\ge1$,
+\[
+\norm{\rnk}_{H^\infty(\Cp)}\le1,
+\qquad
+\norm{\rnk}_{\BB_0}\le\frac{267}{2},
+\qquad
+\norm{\rnk}_{\BB}\le\frac{269}{2}.
+\]
+In particular, $\sup_{n\ge1}\norm{\rnk}_{\BB}<\infty$ and $\sup_{n\ge1}\norm{\rnk}_{\BB_0}<\infty$ for $k\in\{1,2\}$.
+\end{theorem}
+
+Theorem~\ref{thm:main} is proved without any unverified hypothesis. The explicit constant $269/2=134.5$ prioritizes transparency and formal simplicity over numerical tightness: direct quadrature indicates that $\norm{r_{[n,n+1]}}_{\BB}$ increases slowly toward approximately $2.30$ and $\norm{r_{[n,n+2]}}_{\BB}$ hovers near $2.06$ (Section~\ref{sec:stand}). For the qualitative removal of logarithmic factors in operator estimates, of course, only finiteness of the supremum matters.
+
+\subsection*{Overview of the proof}
+To make the paper easy to read independently of the formalization, let us explain how the pieces fit together and why each mechanism works.
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item \emph{Zero and pole geometry from a single skew-symmetric recurrence (Section~\ref{sec:rootpole}).}
+Fix the total degree $N=2n+k$ and consider the monic polynomials $M_j(z)=\frac{N!}{(N-j)!}Q_{N-j,j}(z)$ along the anti-diagonal $p+q=N$. A short calculation shows that they satisfy the three-term recurrence
+\[
+zM_j(z)=M_{j+1}(z)-(N-2j)M_j(z)-j(N+1-j)M_{j-1}(z).
+\]
+Notice the signs: unlike orthogonal polynomials on the real line (where off-diagonal entries have the same sign, yielding a symmetric Jacobi matrix with real spectrum), the minus sign in front of $j(N+1-j)$ means that after symmetric balancing $v_j=M_j(\zeta)/\omega_j$, any root $\zeta$ of $M_q$ is an eigenvalue of a tridiagonal matrix $A=-D+S$ where $D=\diag(N,N-2,\dots,N-2(q-1))$ is real diagonal and $S$ is real \emph{skew-symmetric}. When one forms the inner product $\ip{Av}{v}$, the skew-symmetric part $S$ contributes a purely imaginary number and drops out of the real part completely:
+\[
+(\re\zeta)\sum_{j=0}^{q-1}\abs{v_j}^2=-\sum_{j=0}^{q-1}(N-2j)\abs{v_j}^2.
+\]
+From this single identity and the row-sum bound on $A$, three non-asymptotic facts fall out on one page (Theorem~\ref{thm:rootpole}):
+\begin{itemize}
+\item For $q=n+k$ and $k\le2$, all diagonal entries $N-2j\ge 2-k\ge0$ are nonnegative and the $j=0$ term is strictly positive ($v_0=1$), so every pole $w$ of $\rnk$ satisfies $\re w<0$.
+\item Since $\Pp(z)=Q_{n+k,n}(-z)$, taking $q=n$ shows that every zero $z_j$ of $\Pp$ satisfies $\re z_j\ge N-2(n-1)=k+2$.
+\item Because every entry of $A$ is $O(N)$, maximizing $\abs{v_j}$ gives $\abs{z_j},\abs w\le 2N+1=4n+2k+1$---a clean linear bound in $n$ where companion-matrix estimates give $\Theta(n^2)$ (Remark~\ref{rem:fujiwara}).
+\end{itemize}
+
+\item \emph{Exact positivity of $\abs{P_{p,q}(it)}^2$ via Kummer's differential equation (Section~\ref{sec:kummer}).}
+Along the imaginary axis, $\abs{P_{p,q}(it)}^2=\sum_{m=0}^p c_m t^{2m}$ is the evaluation at $z=it$ of the even product $F(z)=P_{p,q}(z)P_{p,q}(-z)$. Because $y(z)=P_{p,q}(z)$ satisfies Kummer's confluent equation $zy''+(z-N)y'-py=0$, differentiating $F=yu$ alongside the auxiliary even polynomials $D=y'u-yu'$ and $G=y'u'$ ($u(z)=y(-z)$) produces a closed $3\times3$ first-order differential system. Eliminating the Taylor coefficients of $D$ and $G$ without division yields the exact two-term hypergeometric recursion
+\[
+(l+1)(N-l)(N-2l)(N-2l-1)\,c_{l+1}=(p-l)(q-l)\,c_l\qquad(N=p+q).
+\]
+Whenever $p\le q$, all factors on both sides are manifestly positive for $0\le l<p$, proving at once that $c_m>0$ for all $0\le m\le p$ (Corollary~\ref{cor:cpos}) and providing an explicit ratio bound $c_{n-s}\le 16n^2 c_{n-s+1}$ for geometric tail summation at high frequencies $\abs t\ge 5n$.
+
+\item \emph{Uniform derivative control on the imaginary axis and half-plane transfer (Sections~\ref{sec:deriv} and~\ref{sec:transfer}).}
+The Pad\'e--Wronskian identity expresses $\rnk'(z)+\rnk(z)$ as $w_{n,n+k}z^{2n+k}/\Qq(z)^2$. For $k\in\{1,2\}$, the denominator defect identity $\abs{\Qq(it)}^2-\abs{\Pp(it)}^2=(n!/(2n+k)!)^2 t^{2(n+k)}$ shows that all coefficients of $\abs{\Qq(it)}^2$ are nonnegative and that the geometric mean of its two leading nonzero coefficients $c_n$ and $c_{n+k}$ equals $\abs{w_{n,n+k}}$ on the nose. Dropping all intermediate terms and applying the arithmetic--geometric mean inequality yields $\abs{\rnk'(it)}\le 1+1/2=3/2$ for all $t\in\RR$, without needing any root estimates. To lift imaginary-axis bounds to $\Cp$ without invoking Phragm\'en--Lindel\"of growth theorems, we clear $(1-w)^D$ in the Cayley substitution $z=(1+w)/(1-w)$ so that $w=1$ (corresponding to $z=\infty$) becomes a regular point of a rational quotient on the closed unit disc $\overline{\mathbb D}$, where the elementary maximum modulus principle applies directly (Theorem~\ref{thm:transfer}).
+
+\item \emph{Reflected Blaschke damping and uniform Besov integrability (Section~\ref{sec:besov}).}
+To obtain decay for large $\re z$, we combine high-frequency decay on $i\RR$ with the half-plane Blaschke decay generated by the zeros of $\Pp$. Multiplying $\rnk(z)$ by $(1+z/n)$ and replacing $\Pp(z)$ with $\Pp(-z)$ cancels all right-half-plane zeros of $\Pp$ while keeping modulus bounded by $6$ on $\Cp$. Meanwhile, pairing each zero $\eta$ of $\Pp$ with its conjugate reflection $-\overline\eta$ gives $\abs{\Pp(z)}\le\abs{\Pp(-z)}\exp(-2(\re z)n(n+k+1)/(\abs z+4n+2k+1)^2)$. Optimizing the product of the algebraic factor $(1+\abs z/n)^{-2}$ and the exponential Blaschke factor over $\abs z$ yields the $n$-independent decay $\abs{\rnk(z)}^2\le 540/\re z$ on $\Cp$ (Theorem~\ref{thm:weighted}). Cauchy's derivative estimate on a disc of radius $(\re z)/2$ converts this into $\abs{\rnk'(z)}\le 66(\re z)^{-3/2}$, which pairs with the uniform bound $3/2$ near $i\RR$ to dominate $\sup_{y\in\RR}\abs{\rnk'(x+iy)}$ by an $n$-independent $L^1(0,\infty)$ majorant of integral $267/2$.
+
+\item \emph{Comparison with the Hille--Phillips algebra $\LM$ (Section~\ref{sec:hp}).}
+In the smaller Hille--Phillips algebra $\LM$, numerical evaluation shows $\norm{\rnk}_{\LM}$ growing with $n$ rather than staying bounded. Combining Carlson's half-line inequality $\norm g_{L^1(0,\infty)}\le\sqrt\pi\,\norm g_{L^2}^{1/2}\norm{sg}_{L^2}^{1/2}$ with our $L^2(i\RR)$ estimates $\norm{\rnk(i\cdot)}_{L^2}^2\le 36\pi n$ and $\norm{\rnk'(i\cdot)}_{L^2}^2\le 576\pi n$ yields $\norm{\rnk}_{\LM}\le\sqrt{72\pi}\,\sqrt n\le 16\sqrt n$ (Theorem~\ref{thm:hp}). Because Mathlib does not yet provide a ready-made $L^2$ Laplace--Plancherel isomorphism matching boundary traces on $i\RR$ to half-line densities, this single bridge is isolated in the Lean structure \code{LaplaceRepresentation} and left as an explicit hypothesis in Theorem~\ref{thm:hp}. We prove no lower bound on $\norm{\rnk}_{\LM}$: as explained in Section~\ref{sec:nolower}, naive $L^2/L^\infty$ comparisons yield only $\Omega(1)$, while high-precision evaluations up to $n=64$ show pre-asymptotic local slopes near $1/3$ (with gradual upward drift as $n$ grows), leaving the true asymptotic exponent open.
+\end{enumerate}
+
+\subsection*{Related literature and attribution}
+The classical algebraic theory of Pad\'e approximants to the exponential, including explicit hypergeometric coefficients, Frobenius recurrences, and the Pad\'e order condition, is standard \cite{BakerGravesMorris1996}. Ehle \cite{Ehle1973} proved A-acceptability ($\abs{\rnk(it)}\le1$ with all poles in the open left half-plane) for $k\in\{0,1,2\}$ and showed its failure for $k\ge3$, a picture completed by the order-star method of Wanner, Hairer, and N\o rsett \cite{WannerHairerNorsett1978}. The asymptotic curves traced by rescaled zeros and poles as $p+q\to\infty$ were determined by Saff and Varga \cite{SaffVarga1975}. Carlson's inequality dates to \cite{Carlson1934}, and the Laplace--Stieltjes operational calculus to Hille and Phillips \cite{HillePhillips1957}.
+
+On the operator-theoretic side, rational approximation of $C_0$-semigroups goes back to Brenner and Thom\'ee \cite{BrennerThomee1979} and, specifically for subdiagonal Pad\'e schemes, to Egert and Rozendaal \cite{EgertRozendaal2013}. The analytic Besov calculus was introduced by Batty, Gomilko, and Tomilov \cite{BattyGomilkoTomilov2021} and applied to rational semigroup schemes by Gomilko and Tomilov \cite{GomilkoTomilov2024} (who posed the uniform boundedness problem for $r_{[n,n+1]}$ in $\BB_0$) and, in the holomorphic-semigroup setting, by Batty, Gomilko, and Tomilov \cite{BattyGomilkoTomilov2025}. Recent numerical-analytic energy estimates for first-subdiagonal Pad\'e schemes appear in Jiao, Sun, and Wu \cite{JiaoSunWu2026}. None of these works establishes uniform boundedness of $\norm{\rnk}_{\BB}$ or $\norm{\rnk}_{\BB_0}$ for $k\in\{1,2\}$.
+
+What appears to be new here is: (i) the one-page non-asymptotic derivation of all three root and pole bounds from the skew-symmetric three-term recurrence; (ii) the $(F,D,G)$ differential system from Kummer's equation and the resulting closed-form positivity recursion for $\abs{P_{p,q}(it)}^2$; (iii) the Wronskian geometric-mean identity $\abs{w_{n,n+k}}=\sqrt{c_n c_{n+k}}$ and the root-free bound $\sup_{t\in\RR}\abs{\rnk'(it)}\le 3/2$; (iv) Theorem~\ref{thm:main} itself; and (v) the complete Lean~4 formalization of the main theorem and its supporting machinery.
+
+\subsection*{Formal verification}
+All main theorems and supporting lemmas---apart from Corollary~\ref{cor:operator}, the Plancherel bridge inside Definition~\ref{def:laplace}, and the paper-level remarks catalogued at the end of Appendix~\ref{app:lean}---are machine-checked in Lean~4 (v4.36.0) over Mathlib (v4.36.0), comprising $309$ public declarations verified by \texttt{AxiomAudit.lean} to depend only on the three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero \texttt{sorry} and zero \texttt{native\_decide}. Appendix~\ref{app:lean} gives a complete bijective dictionary between the paper and the Lean declarations; Section~\ref{sec:provenance} details the fifty elementary algebraic and Besov-definition declarations adapted from the author's earlier repository \texttt{semigroup-pade-schauder-lean}.
+
+\subsection*{Notation}
+Throughout, $\Cp=\{z\in\CC:\re z>0\}$ and $z=x+iy$ with $x=\re z$. For a real polynomial $R\in\RR[z]$ we denote by $R(z)$ its complex evaluation, by $R'$ its derivative, and by $R_j$ its coefficient of $z^j$. Zeros of polynomials are always counted with multiplicity. Given $p,q\in\NN$, we write $N=p+q$; on the $k$-th subdiagonal ($p=n$, $q=n+k$) we have $N=2n+k$. For any real polynomial $R$, we write $\abs{R(it)}^2=\sum_m c_m(R)t^{2m}$, abbreviating $c_m=c_m(\Qq)$ when $(n,k)$ is fixed. As usual, $\sqrt{\cdot}$ denotes the nonnegative square root.
+
+\section{The Pad\'e polynomials and their exact algebra}\label{sec:basics}
+
+\subsection{Normalization}
+For $p,q\in\NN$ we define the scaled and normalized Pad\'e polynomials of $e^{-z}$ by
+\begin{equation}\label{eq:defP}
+\widetilde P_{p,q}(z)=\sum_{j=0}^p(-1)^j\binom pj(p+q-j)!\,z^j,
+\qquad
+\widetilde Q_{p,q}(z)=\widetilde P_{q,p}(-z),
+\end{equation}
+and
+\begin{equation}\label{eq:defPQ}
+P_{p,q}=\frac{\widetilde P_{p,q}}{(p+q)!},
+\qquad
+Q_{p,q}=\frac{\widetilde Q_{p,q}}{(p+q)!},
+\qquad
+r_{[p,q]}=\frac{P_{p,q}}{Q_{p,q}} .
+\end{equation}
+Note that $\binom pj(p+q-j)!/(p+q)!=\binom{p+q-j}{q}/(j!\binom{p+q}{q})$, so $P_{p,q}(0)=Q_{p,q}(0)=1$, $\deg P_{p,q}=p$, $\deg Q_{p,q}=q$, and $P_{p,q}(z)-e^{-z}Q_{p,q}(z)=O(z^{p+q+1})$, matching the classical $(p,q)$ Pad\'e table of $e^{-z}$ \cite{BakerGravesMorris1996}. (Care must be taken with factorial conventions in the literature: inserting an extra $1/j!$ inside~\eqref{eq:defP} breaks the binomial weight required for the order condition at $z=0$.) The asymptotic order condition $O(z^{p+q+1})$ is itself never needed below and is not formalized; instead, our arguments rely on the sharper exact Wronskian and imaginary-axis defect identities proved in Theorem~\ref{thm:wronskian} and Proposition~\ref{prop:defect}. Directly from~\eqref{eq:defP} one reads off the leading coefficients
+\begin{equation}\label{eq:lead}
+\lead P_{p,q}=(P_{p,q})_p=\frac{(-1)^pq!}{(p+q)!},
+\qquad
+(Q_{p,q})_q=\frac{p!}{(p+q)!},
+\end{equation}
+as well as the symmetry $Q_{p,q}(z)=P_{q,p}(-z)$. On the $k$-th subdiagonal $(p,q)=(n,n+k)$ we write $\Pp$, $\Qq$, and $\rnk$ as in Section~\ref{sec:intro}.
+
+\subsection{Frobenius relations}
+All algebraic identities in this section flow from four contiguous coefficient relations for $\widetilde P_{p,q}$.
+
+\begin{lemma}\label{lem:frobenius}
+For all $p,q\in\NN$,
+\begin{align}
+\widetilde P_{p,q+1}&=(p+q+1)\widetilde P_{p,q}-z\,\widetilde P_{p,q}',\label{eq:shiftq}\\
+\widetilde P_{p+1,q}&=(p+q+1-z)\widetilde P_{p,q}-z\,\widetilde P_{p,q}',\label{eq:shiftp}\\
+\widetilde P_{p,q}'&=-p\,\widetilde P_{p-1,q}\qquad(p\ge1),\label{eq:der}\\
+\widetilde P_{p,q}&=q\,\widetilde P_{p,q-1}+p\,\widetilde P_{p-1,q}\qquad(q\ge1),\label{eq:mix}
+\end{align}
+and $\widetilde P_{p,q-1}-\widetilde P_{p-1,q}=-z\,\widetilde P_{p-1,q-1}$ whenever $p,q\ge1$.
+\end{lemma}
+
+\begin{proof}
+Write $a_j=(-1)^j\binom pj(p+q-j)!$ for the $z^j$-coefficient of $\widetilde P_{p,q}$. In~\eqref{eq:shiftq}, the coefficient of $z^j$ on the right-hand side is $(p+q+1-j)a_j=(-1)^j\binom pj(p+q+1-j)!$, which matches $\widetilde P_{p,q+1}$. In~\eqref{eq:shiftp}, multiplication by $-z$ shifts the index by one, giving $(p+q+1-j)a_j-a_{j-1}=(-1)^j\bigl[\binom pj+\binom p{j-1}\bigr](p+q+1-j)!$, which equals $(-1)^j\binom{p+1}j(p+1+q-j)!$ by Pascal's identity. For~\eqref{eq:der}, $(j+1)a_{j+1}=(-1)^{j+1}\binom p{j+1}(j+1)(p+q-j-1)!=-(-1)^j p\binom{p-1}j(p-1+q-j)!$ since $(j+1)\binom p{j+1}=p\binom{p-1}j$. Similarly,~\eqref{eq:mix} follows from $(p+q-j)\binom pj=q\binom pj+p\binom{p-1}j$, and the final difference relation follows by another application of Pascal's rule.
+\end{proof}
+
+Composing~\eqref{eq:shiftq}--\eqref{eq:mix} with $z\mapsto-z$ transfers each relation to $\widetilde Q_{p,q}$; in particular, $\widetilde Q_{p,q}'=q\,\widetilde Q_{p,q-1}$ for $q\ge1$.
+
+\begin{proposition}[Sum of the zeros]\label{prop:rootsum}
+For $n\ge1$ and $k\ge0$, the zeros $z_1,\dots,z_n$ of $\Pp$, counted with multiplicity, satisfy
+\[
+\sum_{j=1}^n z_j=n(n+k+1).
+\]
+\end{proposition}
+
+\begin{proof}
+By~\eqref{eq:defP}, $(\Pp)_n=(-1)^n(n+k)!/(2n+k)!$ and $(\Pp)_{n-1}=(-1)^{n-1}n(n+k+1)!/(2n+k)!$. By Vieta's formula, the sum of the zeros is $-(\Pp)_{n-1}/(\Pp)_n=n(n+k+1)$.
+\end{proof}
+
+Notice that the sum is real because $\Pp$ has real coefficients, so its non-real zeros occur in complex-conjugate pairs.
+
+\subsection{The Pad\'e--Wronskian identity}
+Set
+\begin{equation}\label{eq:wconst}
+w_{p,q}=\frac{(-1)^p\,p!\,q!}{\bigl((p+q)!\bigr)^2}.
+\end{equation}
+
+\begin{theorem}\label{thm:wronskian}
+For all $p,q\in\NN$,
+\begin{equation}\label{eq:wronskian}
+P_{p,q}'Q_{p,q}-P_{p,q}Q_{p,q}'+P_{p,q}Q_{p,q}=w_{p,q}\,z^{p+q} .
+\end{equation}
+Consequently, at every point $z\in\CC$ with $Q_{p,q}(z)\ne0$,
+\begin{equation}\label{eq:rprime}
+r_{[p,q]}'(z)+r_{[p,q]}(z)=w_{p,q}\,\frac{z^{p+q}}{Q_{p,q}(z)^2}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Why should the combination $P_{p,q}'Q_{p,q}-P_{p,q}Q_{p,q}'+P_{p,q}Q_{p,q}$ collapse to a single monomial? Analytically, it equals $e^{-z}Q_{p,q}(z)^2\frac{d}{dz}\bigl(e^{z}P_{p,q}(z)/Q_{p,q}(z)\bigr)$, so its leading Taylor term captures the first non-vanishing derivative of the Pad\'e remainder, which has degree $p+q$ and vanishes to order $p+q$ at the origin. To prove~\eqref{eq:wronskian} purely algebraically, put $\widetilde W_{p,q}=\widetilde P_{p,q}'\widetilde Q_{p,q}-\widetilde P_{p,q}\widetilde Q_{p,q}'+\widetilde P_{p,q}\widetilde Q_{p,q}$, so that the left-hand side of~\eqref{eq:wronskian} is $\widetilde W_{p,q}/((p+q)!)^2$. For $q\ge1$, substituting $\widetilde P_{p,q}'=-p\widetilde P_{p-1,q}$ and $\widetilde Q_{p,q}'=q\widetilde Q_{p,q-1}$ and eliminating $\widetilde P_{p,q}$ via~\eqref{eq:mix} gives
+\[
+\widetilde W_{p,q}=q\bigl(\widetilde P_{p,q-1}\widetilde Q_{p,q}-\widetilde P_{p,q}\widetilde Q_{p,q-1}\bigr).
+\]
+When $p,q\ge1$, applying~\eqref{eq:mix} once more to $\widetilde Q_{p,q}$ and using the final difference identity of Lemma~\ref{lem:frobenius} on both terms reduces this to
+\[
+\widetilde W_{p,q}=-p\,z\,\widetilde W_{p-1,q}.
+\]
+At $p=0$ one checks directly from $\widetilde Q_{0,q}(z)=\sum_{j=0}^q\binom qj(q-j)!z^j=q!\sum_{j=0}^q z^j/j!$ that $\widetilde Q_{0,q}-\widetilde Q_{0,q}'=z^q$, yielding $\widetilde W_{0,q}=q!\,z^q$ (and similarly $\widetilde W_{p,0}=(-1)^p p!\,z^p$). Induction on $p$ gives $\widetilde W_{p,q}=(-1)^p p!\,q!\,z^{p+q}$, establishing~\eqref{eq:wronskian}; dividing by $Q_{p,q}(z)^2$ gives~\eqref{eq:rprime}.
+\end{proof}
+
+\begin{remark}
+It is worth distinguishing the Wronskian constant $w_{p,q}$ in~\eqref{eq:wconst} from the classical Pad\'e remainder constant $(-1)^{p}p!\,q!/\bigl((p+q)!(p+q+1)!\bigr)$ appearing in $P_{p,q}(z)-e^{-z}Q_{p,q}(z)=c_{\mathrm{err}}z^{p+q+1}+O(z^{p+q+2})$: differentiating $e^z(P_{p,q}-e^{-z}Q_{p,q})$ brings down the factor $p+q+1$, so $w_{p,q}=(p+q+1)c_{\mathrm{err}}$. This extra factor $p+q+1$ is essential for the exact geometric-mean matching in Section~\ref{sec:deriv}.
+\end{remark}
+
+\subsection{The defect on the imaginary axis}
+For real $t$ and any polynomial $R\in\RR[z]$, we have $\abs{R(it)}^2=R(it)\overline{R(it)}=R(it)R(-it)$. Define the even defect polynomial
+\[
+F_{p,q}(z)=Q_{p,q}(z)Q_{p,q}(-z)-P_{p,q}(z)P_{p,q}(-z),
+\]
+so that $F_{p,q}(it)=\abs{Q_{p,q}(it)}^2-\abs{P_{p,q}(it)}^2$ for all $t\in\RR$.
+
+\begin{lemma}\label{lem:dvd}
+Let $R,H,T\in\RR[z]$ satisfy $R(0)=0$, $H(0)\ne0$, and $R'H-RH'=z^NT$. Then $z^{N+1}$ divides $R$.
+\end{lemma}
+
+\begin{proof}
+We prove $z^m\mid R$ for $1\le m\le N+1$ by induction on $m$. The base case $m=1$ is $R(0)=0$. Suppose $R=z^{j+1}S$ with $j+1\le N$. Differentiating gives
+\[
+R'H-RH'=z^j\bigl((j+1)SH+z(S'H-SH')\bigr).
+\]
+Since $z^{j+1}$ divides $z^NT=R'H-RH'$, the bracket must vanish at $z=0$, whence $(j+1)S(0)H(0)=0$. As $j+1\ne0$ and $H(0)\ne0$, we conclude $S(0)=0$, so $z^{j+2}\mid R$.
+\end{proof}
+
+\begin{proposition}\label{prop:defect}
+For all $p,q\in\NN$, $z^{p+q+1}$ divides $F_{p,q}$. If $p<q$, then $F_{p,q}$ is an even polynomial of degree $2q$ with leading coefficient $(-1)^q\bigl(p!/(p+q)!\bigr)^2$. Consequently, for $k\in\{1,2\}$ and every $n\in\NN$,
+\begin{equation}\label{eq:defectid}
+\abs{\Qq(it)}^2-\abs{\Pp(it)}^2=\Bigl(\frac{n!}{(2n+k)!}\Bigr)^2t^{2(n+k)}\qquad(t\in\RR),
+\end{equation}
+and in particular $\Qq(it)\ne0$ and $\abs{\rnk(it)}\le1$ for all $t\in\RR$.
+\end{proposition}
+
+\begin{proof}
+By definition $F_{p,q}(-z)=F_{p,q}(z)$ and $F_{p,q}(0)=1-1=0$. Put $H(z)=Q_{p,q}(z)Q_{p,q}(-z)$, so $H(0)=1$. Combining~\eqref{eq:wronskian} at $z$ and at $-z$ yields the polynomial Wronskian relation
+\[
+F_{p,q}'H-F_{p,q}H'=z^{p+q}\,w_{p,q}\Bigl((-1)^{p+q}P_{p,q}(z)Q_{p,q}(z)-P_{p,q}(-z)Q_{p,q}(-z)\Bigr),
+\]
+so Lemma~\ref{lem:dvd} implies $z^{p+q+1}\mid F_{p,q}$. When $p<q$, the term $P_{p,q}(z)P_{p,q}(-z)$ has degree $2p<2q$, so $F_{p,q}$ inherits its degree-$2q$ coefficient $(-1)^q((Q_{p,q})_q)^2=(-1)^q(p!/(p+q)!)^2$ from $H(z)$.
+
+Now specialize to $(p,q)=(n,n+k)$ with $k\in\{1,2\}$. Every coefficient of $F_{n,n+k}$ up to degree $2n+k$ vanishes by divisibility, and every coefficient above degree $2n+2k$ vanishes by degree. When $k=1$, only degree $2n+2$ remains; when $k=2$, the single intermediate degree $2n+3$ is odd and therefore also vanishes because $F_{n,n+2}$ is even! In both cases $F_{n,n+k}(z)$ collapses to the single monomial $(-1)^{n+k}(n!/(2n+k)!)^2 z^{2(n+k)}$, and evaluating at $z=it$ produces~\eqref{eq:defectid}. Since the right-hand side is nonnegative for all $t\in\RR$ and strictly positive for $t\ne0$ (while $\Qq(0)=1$), $\Qq$ cannot vanish on $i\RR$ and $\abs{\rnk(it)}\le1$.
+\end{proof}
+
+Identity~\eqref{eq:defectid} makes transparent why Ehle's A-stability along the imaginary axis \cite{Ehle1973} holds cleanly for $k=1,2$ and breaks down at $k=3$: at $k=3$, an even power $z^{2n+4}$ sits strictly between the divisibility threshold $2n+3$ and the top degree $2n+6$, and already for $(n,k)=(1,3)$ the difference $\abs{Q_{1,4}(it)}^2-\abs{P_{1,4}(it)}^2$ changes sign.
+
+\begin{corollary}\label{cor:qcoeff}
+Let $k\in\{1,2\}$ and expand $\abs{\Qq(it)}^2=\sum_{m=0}^{n+k}c_mt^{2m}$ and $\abs{\Pp(it)}^2=\sum_{m=0}^{n}p_mt^{2m}$. Then $c_m=p_m$ for all $0\le m<n+k$, and
+\[
+c_n=p_n=\Bigl(\frac{(n+k)!}{(2n+k)!}\Bigr)^2,
+\qquad
+c_{n+k}=\Bigl(\frac{n!}{(2n+k)!}\Bigr)^2 .
+\]
+In particular, when $k=2$ the intermediate coefficient vanishes: $c_{n+1}=p_{n+1}=0$.
+\end{corollary}
+
+\begin{proof}
+Compare coefficients of $t^{2m}$ in~\eqref{eq:defectid}, noting that $\deg\Pp=n$ and that the top coefficient of $\abs{R(it)}^2$ is $(\lead R)^2$ by~\eqref{eq:lead}.
+\end{proof}
+
+\section{Kummer's equation and the coefficients of \texorpdfstring{$\abs{P_{p,q}(it)}^2$}{|P\_{p,q}(it)|\textasciicircum 2}}\label{sec:kummer}
+
+Corollary~\ref{cor:qcoeff} shows that for $k\in\{1,2\}$, every coefficient of $\abs{\Qq(it)}^2$ except the top one agrees with the corresponding coefficient of $\abs{\Pp(it)}^2$. To lower-bound $\abs{\Qq(it)}^2$ by dropping terms---and to control the high-frequency tail of $\abs{\Pp(it)}^2$---we need to know that all coefficients of $\abs{P_{p,q}(it)}^2$ are nonnegative when $p\le q$. Because $P_{p,q}(it)$ has alternating real and imaginary parts, expanding the square of its modulus directly produces an alternating sum of products of factorials whose sign is far from obvious. Instead, we uncover a hidden two-term recursion by passing through Kummer's differential equation.
+
+\begin{lemma}\label{lem:kummer}
+Let $y=P_{p,q}$ and $N=p+q$. Then
+\begin{equation}\label{eq:kummer}
+z\,y''+(z-N)\,y'-p\,y=0 ,
+\end{equation}
+and the reflected polynomial $u(z)=P_{p,q}(-z)$ satisfies $z\,u''-(z+N)\,u'+p\,u=0$.
+\end{lemma}
+
+\begin{proof}
+Since $P_{p,q}=\widetilde P_{p,q}/N!$, it suffices to check~\eqref{eq:kummer} for $\widetilde P_{p,q}$. For $p=0$, $\widetilde P_{0,q}=q!$ is constant and~\eqref{eq:kummer} holds trivially. For $p=m+1\ge1$ (with $N=m+1+q$), relation~\eqref{eq:der} gives $\widetilde P_{m+1,q}'=-(m+1)\widetilde P_{m,q}$ and $\widetilde P_{m+1,q}''=-(m+1)\widetilde P_{m,q}'$, so
+\[
+z\,\widetilde P_{m+1,q}''+(z-N)\,\widetilde P_{m+1,q}'-(m+1)\,\widetilde P_{m+1,q}
+=-(m+1)\Bigl(z\,\widetilde P_{m,q}'+(z-N)\,\widetilde P_{m,q}+\widetilde P_{m+1,q}\Bigr),
+\]
+which vanishes identically by~\eqref{eq:shiftp}. Replacing $z$ by $-z$ gives the equation for $u$.
+\end{proof}
+
+\begin{proposition}[The three-product differential system]\label{prop:fdg}
+With $y(z)=P_{p,q}(z)$ and $u(z)=P_{p,q}(-z)$, define the three polynomials
+\[
+F=yu,\qquad D=y'u-yu',\qquad G=y'u'.
+\]
+All three are even polynomials, and they satisfy the closed linear differential system
+\begin{align}
+zF''-NF'+zD-2zG&=0,\label{eq:fdg1}\\
+zD'-ND+zF'-2pF&=0,\label{eq:fdg2}\\
+zG'-2NG+pD&=0.\label{eq:fdg3}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+Since $u(-z)=y(z)$ and $u'(-z)=-y'(z)$, one checks immediately that $F$, $D$, and $G$ are invariant under $z\mapsto-z$. Differentiating $F'=y'u+yu'$ once more and substituting $zy''=(N-z)y'+py$ and $zu''=(z+N)u'-pu$ from Lemma~\ref{lem:kummer} gives
+\[
+zF''=\bigl((N-z)y'+py\bigr)u+2zG+y\bigl((z+N)u'-pu\bigr)=NF'-zD+2zG,
+\]
+which is~\eqref{eq:fdg1}. Likewise, $zD'=zy''u-zyu''=ND-zF'+2pF$ gives~\eqref{eq:fdg2}, and $zG'=zy''u'+zy'u''=2NG-pD$ gives~\eqref{eq:fdg3}; notice how all $z^1$-multiples in $zG'$ cancel against one another!
+\end{proof}
+
+\begin{theorem}[Exact hypergeometric recursion]\label{thm:kummerrec}
+Expand $F(z)=\sum_{m\ge0}(-1)^m c_m z^{2m}$, so that $\abs{P_{p,q}(it)}^2=F(it)=\sum_{m=0}^p c_m t^{2m}$. Then $c_0=1$ and, for every $l\ge0$ (with $N=p+q$),
+\begin{equation}\label{eq:crec}
+(l+1)(N-l)(N-2l)(N-2l-1)\,c_{l+1}=(p-l)(q-l)\,c_l .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Expand the other two even polynomials in the same sign convention: $D(z)=\sum_{m\ge0}(-1)^m d_m z^{2m}$ and $G(z)=\sum_{m\ge0}(-1)^m g_m z^{2m}$. Extracting the coefficient of $z^{2l}$ in~\eqref{eq:fdg2} and~\eqref{eq:fdg3}, and the coefficient of $z^{2l+1}$ in~\eqref{eq:fdg1}, yields three scalar equations at level $l$:
+\begin{equation}\label{eq:three}
+(N-2l)\,d_l=(2l-2p)\,c_l,
+\qquad
+(2N-2l)\,g_l=p\,d_l,
+\qquad
+(2l+2)(N-2l-1)\,c_{l+1}=2g_l-d_l .
+\end{equation}
+Forming the polynomial linear combination
+\[
+\tfrac12(N-2l)(N-l)\cdot\text{(third)}+\tfrac12(N-2l)\cdot\text{(second)}-\tfrac12(q-l)\cdot\text{(first)}
+\]
+eliminates $d_l$ and $g_l$ identically without dividing by any factor that could vanish, yielding~\eqref{eq:crec} for every $l\ge0$. Finally, $c_0=F(0)=P_{p,q}(0)^2=1$.
+\end{proof}
+
+\begin{corollary}\label{cor:cpos}
+If $p\le q$, then $c_m>0$ for all $0\le m\le p$ and $c_m=0$ for $m>p$, with top coefficient $c_p=(q!/(p+q)!)^2=(\lead P_{p,q})^2$.
+\end{corollary}
+
+\begin{proof}
+For $0\le l\le p-1$ and $p\le q$, all four factors on the left-hand side of~\eqref{eq:crec} are strictly positive ($l+1\ge1$, $N-l\ge q+1>0$, $N-2l\ge q-p+2\ge2$, $N-2l-1\ge q-p+1\ge1$), as is $(p-l)(q-l)\ge1$ on the right. Induction from $c_0=1$ gives $c_m>0$ for $0\le m\le p$. For $m>p$ we have $2m>\deg F=2p$, so $c_m=0$.
+\end{proof}
+
+Observe that the assumption $p\le q$ in Corollary~\ref{cor:cpos} is sharp in spirit: when $p>q$ (which corresponds, via $Q_{n,n+k}(z)=P_{n+k,n}(-z)$, to denominators on the $k$-th subdiagonal with $k\ge3$), the factor $N-2l-1$ can turn negative before $l$ reaches $p-1$, allowing coefficients of $\abs{Q_{n,n+k}(it)}^2$ to change sign for $k\ge3$.
+
+Specializing~\eqref{eq:crec} to the $k$-th subdiagonal ($p=n$, $q=n+k$, $N=2n+k$) and counting downward from the top degree via $l=n-s$ ($1\le s\le n$), we obtain
+\begin{equation}\label{eq:ratio}
+(n-s+1)(n+k+s)(k+2s)(k+2s-1)\,c_{n-s+1}=s(k+s)\,c_{n-s}
+\qquad(1\le s\le n).
+\end{equation}
+
+\begin{lemma}\label{lem:ratiobd}
+For $k\in\{1,2\}$ and $1\le s\le n$,
+\begin{equation}\label{eq:16}
+(n-s+1)(n+k+s)(k+2s)(k+2s-1)\le16\,n^2\,s(k+s),
+\end{equation}
+and consequently $c_{n-s}\le16n^2\,c_{n-s+1}$. The constant $16$ is sharp, being attained at $(n,k,s)=(1,2,1)$ where both sides of~\eqref{eq:16} equal $48$.
+\end{lemma}
+
+\begin{proof}
+For each $k\in\{1,2\}$, subtracting the left-hand side of~\eqref{eq:16} from the right-hand side and expanding in the nonnegative quantities $s-1$, $n-s$, and $n-1$ gives a polynomial with nonnegative coefficients. At $(n,k,s)=(1,2,1)$, both sides evaluate to $1\cdot4\cdot4\cdot3=48$.
+\end{proof}
+
+\section{The derivative on the imaginary axis}\label{sec:deriv}
+
+With coefficient positivity in hand, bounding $\rnk'(it)$ uniformly in $n$ and $t$ requires no root-location theory at all: the Wronskian constant turns out to be the exact geometric mean of the two top nonzero coefficients of $\abs{\Qq(it)}^2$.
+
+\begin{lemma}\label{lem:wgeom}
+For all $n\ge0$ and $k\ge1$,
+\[
+\abs{w_{n,n+k}}=\frac{n!\,(n+k)!}{\bigl((2n+k)!\bigr)^2}=\sqrt{c_n\,c_{n+k}},
+\]
+where $c_n$ and $c_{n+k}$ are the coefficients of $t^{2n}$ and $t^{2(n+k)}$ in $\abs{\Qq(it)}^2$ from Corollary~\ref{cor:qcoeff}.
+\end{lemma}
+
+\begin{proof}
+By Corollary~\ref{cor:qcoeff}, $\sqrt{c_n c_{n+k}}=\frac{(n+k)!}{(2n+k)!}\cdot\frac{n!}{(2n+k)!}=\abs{w_{n,n+k}}$.
+\end{proof}
+
+\begin{theorem}\label{thm:deriv32}
+For $k\in\{1,2\}$, every $n\ge0$, and every $t\in\RR$,
+\[
+\abs{\rnk'(it)}\le\frac32 .
+\]
+\end{theorem}
+
+\begin{proof}
+By Corollaries~\ref{cor:qcoeff} and~\ref{cor:cpos}, every coefficient $c_m$ ($0\le m\le n+k$) in $\abs{\Qq(it)}^2=\sum_{m=0}^{n+k}c_m t^{2m}$ is nonnegative. (Recall that for $k=2$ we have $c_{n+1}=0$, which is why we pair indices $n$ and $n+k$ rather than adjacent powers.) Retaining only the $m=n$ and $m=n+k$ terms and applying the arithmetic--geometric mean inequality gives
+\[
+\abs{\Qq(it)}^2\ \ge\ c_n t^{2n}+c_{n+k}t^{2(n+k)}\ \ge\ 2\sqrt{c_n c_{n+k}}\,\abs t^{2n+k}=2\abs{w_{n,n+k}}\,\abs t^{2n+k}.
+\]
+Substituting this lower bound into the Pad\'e--Wronskian identity~\eqref{eq:rprime} at $z=it$ bounds $\abs{\rnk'(it)+\rnk(it)}$ by $1/2$. Since $\abs{\rnk(it)}\le1$ by Proposition~\ref{prop:defect}, the triangle inequality yields $\abs{\rnk'(it)}\le 1+1/2=3/2$.
+\end{proof}
+
+Numerically, $\sup_{t\in\RR}\abs{\rnk'(it)}$ equals $1$ for $k=1$ (attained at $t=0$, where $\rnk'(0)=-1$) and never exceeds $1.028$ for $k=2$, so the elementary two-term bound $3/2$ comes remarkably close to the truth.
+
+\section{Zeros and poles: one skew-symmetric three-term recurrence}\label{sec:rootpole}
+
+We now establish the three geometric properties of the zeros and poles of $\rnk$ needed to extend our estimates from $i\RR$ into $\Cp$. Fix an integer $N\ge1$ and consider, for $0\le j\le N$, the monic rescaled denominators along the diagonal of total degree $N$:
+\begin{equation}\label{eq:Mj}
+M_j(z)=\frac{N!}{(N-j)!}\,Q_{N-j,\,j}(z)=\sum_{m=0}^j\frac{(N-m)!}{(N-j)!}\binom jm z^m .
+\end{equation}
+Here $M_j$ is monic of degree $j$, with $M_0(z)=1$ and $M_1(z)=z+N$; we set $M_{-1}(z)=0$.
+
+\begin{lemma}[Three-term recurrence]\label{lem:threeterm}
+For $0\le j<N$,
+\begin{equation}\label{eq:rec}
+z\,M_j(z)=M_{j+1}(z)-(N-2j)\,M_j(z)-j(N+1-j)\,M_{j-1}(z).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Equating coefficients of $z^m$ on both sides of~\eqref{eq:rec} and dividing by $(N-m)!/(N-j)!$ reduces the identity to
+\[
+(N-m+1)\binom j{m-1}=(N-j)\binom{j+1}m-(N-2j)\binom jm-j\binom{j-1}m .
+\]
+Using $\binom{j+1}m=\binom jm+\binom j{m-1}$ and then $\binom jm-\binom{j-1}m=\binom{j-1}{m-1}$, the right-hand side simplifies to $j\binom{j-1}{m-1}+(N-j)\binom j{m-1}$. Since $j\binom{j-1}{m-1}=(j-m+1)\binom j{m-1}$, this combines to $(N-m+1)\binom j{m-1}$, matching the left-hand side. (In the formalization,~\eqref{eq:rec} is derived equivalently from the Frobenius relations of Lemma~\ref{lem:frobenius}.)
+\end{proof}
+
+\subsection{The balanced eigenvector attached to a zero}
+Fix $1\le q\le N$ and suppose $\zeta\in\CC$ is a root of $M_q(\zeta)=0$. Introduce the positive balancing weights and coupling coefficients
+\begin{equation}\label{eq:vgamma}
+\omega_j=\sqrt{j!\,\frac{N!}{(N-j)!}},
+\qquad
+v_j=\frac{M_j(\zeta)}{\omega_j}\quad(0\le j\le q),
+\qquad
+\gamma_r=\begin{cases}\sqrt{r(N+1-r)},&1\le r<q,\\0,&r=0\text{ or }r\ge q.\end{cases}
+\end{equation}
+Notice that $\omega_0=1$ and $\omega_{j+1}=\sqrt{(j+1)(N-j)}\,\omega_j=\gamma_{j+1}\omega_j$ whenever $j+1<q$.
+
+\begin{lemma}\label{lem:vrec}
+With the notation~\eqref{eq:vgamma}, $v_0=1$ and
+\begin{equation}\label{eq:vrecurrence}
+\zeta\,v_j=\gamma_{j+1}v_{j+1}-(N-2j)\,v_j-\gamma_j v_{j-1}
+\qquad(0\le j<q).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Clearly $v_0=M_0(\zeta)/\omega_0=1$. Evaluate~\eqref{eq:rec} at $z=\zeta$ and divide by $\omega_j$. For the forward term $M_{j+1}(\zeta)/\omega_j$, if $j+1<q$ it equals $(\omega_{j+1}/\omega_j)v_{j+1}=\gamma_{j+1}v_{j+1}$, whereas if $j+1=q$ both $M_q(\zeta)$ and $\gamma_q$ vanish. For the backward term, it is absent at $j=0$, while for $1\le j<q$ we have
+\[
+j(N+1-j)\frac{M_{j-1}(\zeta)}{\omega_j}=\frac{\gamma_j^2}{\gamma_j\omega_{j-1}}\,M_{j-1}(\zeta)=\gamma_j v_{j-1}.\qedhere
+\]
+\end{proof}
+
+Geometrically, Lemma~\ref{lem:vrec} says that $v=(v_0,\dots,v_{q-1})^{\mathsf T}\ne0$ is an eigenvector with eigenvalue $\zeta$ of the real $q\times q$ tridiagonal matrix
+\begin{equation}\label{eq:matrix}
+A=-D+S,
+\qquad
+D=\diag\bigl(N,\,N-2,\,\dots,\,N-2(q-1)\bigr),
+\qquad
+S_{j,j+1}=\gamma_{j+1}=-S_{j+1,j}.
+\end{equation}
+Because $S^{\mathsf T}=-S$ is real skew-symmetric, $\ip{Sv}{v}$ is purely imaginary, so $\re\zeta$ is governed solely by the diagonal matrix $-D$, while $\abs\zeta$ is bounded by the $\ell^\infty$ operator norm (maximum absolute row sum) of $A$. Writing both steps out directly on~\eqref{eq:vrecurrence} avoids even introducing matrices in Lean.
+
+\begin{proposition}[Real-part Rayleigh identity]\label{prop:reident}
+Let $1\le q\le N$ and $M_q(\zeta)=0$. Setting $S_q(\zeta)=\sum_{j=0}^{q-1}\abs{v_j}^2\ge\abs{v_0}^2=1$, one has
+\begin{equation}\label{eq:reident}
+(\re\zeta)\,S_q(\zeta)=-\sum_{j=0}^{q-1}(N-2j)\abs{v_j}^2 .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Multiply~\eqref{eq:vrecurrence} by $\overline{v_j}$ and sum over $0\le j<q$:
+\[
+\zeta\,S_q(\zeta)=T-\sum_{j=0}^{q-1}(N-2j)\abs{v_j}^2-U,
+\qquad
+T=\sum_{j=0}^{q-1}\gamma_{j+1}v_{j+1}\overline{v_j},
+\quad
+U=\sum_{j=0}^{q-1}\gamma_j v_{j-1}\overline{v_j}.
+\]
+Since $\gamma_0=\gamma_q=0$, shifting the summation index in $U$ by $i=j-1$ gives $U=\sum_{i=0}^{q-2}\gamma_{i+1}v_i\overline{v_{i+1}}=\overline T$. Thus $T-U=2i\,\im T$ is purely imaginary, and taking real parts yields~\eqref{eq:reident}.
+\end{proof}
+
+\begin{corollary}\label{cor:zeta}
+Let $1\le q\le N$ and $M_q(\zeta)=0$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+\item If $c\le N-2(q-1)$, then $\re\zeta\le-c$.
+\item If $N-2(q-1)\ge0$, then $\re\zeta\le-N/S_q(\zeta)<0$.
+\item $\abs\zeta\le2N+1$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(i) Since $N-2j\ge N-2(q-1)\ge c$ for all $0\le j\le q-1$,~\eqref{eq:reident} gives $(\re\zeta)S_q(\zeta)\le -c\,S_q(\zeta)$, and $S_q(\zeta)\ge1>0$.
+
+(ii) When $N-2(q-1)\ge0$, every term in~\eqref{eq:reident} has $N-2j\ge0$, and the $j=0$ term alone contributes $N\abs{v_0}^2=N\ge1$, whence $(\re\zeta)S_q(\zeta)\le -N$.
+
+(iii) Pick an index $j_*\in\{0,\dots,q-1\}$ maximizing $\abs{v_{j_*}}$; since $v_0=1$, we have $\abs{v_{j_*}}\ge1>0$. By the arithmetic--geometric mean inequality, $\gamma_r=\sqrt{r(N+1-r)}\le(N+1)/2$ for every $r$, while $\abs{N-2j_*}\le N$ because $0\le j_*\le N$. Applying the triangle inequality to~\eqref{eq:vrecurrence} at $j=j_*$ gives
+\[
+\abs\zeta\,\abs{v_{j_*}}\le\gamma_{j_*+1}\abs{v_{j_*+1}}+\abs{N-2j_*}\abs{v_{j_*}}+\gamma_{j_*}\abs{v_{j_*-1}}
+\le\Bigl(\tfrac{N+1}2+N+\tfrac{N+1}2\Bigr)\abs{v_{j_*}}=(2N+1)\abs{v_{j_*}},
+\]
+and dividing by $\abs{v_{j_*}}$ yields $\abs\zeta\le 2N+1$.
+\end{proof}
+
+\subsection{Consequences for the subdiagonal approximants}
+
+\begin{theorem}\label{thm:rootpole}
+Let $n\ge1$ and $k\ge0$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+\item Every zero $z_j$ of $\Pp$ satisfies $\re z_j\ge k+2$.
+\item If $k\le2$, every zero $w$ of $\Qq$ satisfies $\re w<0$; consequently $\rnk$ has no poles in $\overline{\Cp}$.
+\item Every zero of $\Pp$ and every zero of $\Qq$ has modulus at most $4n+2k+1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Set $N=2n+k$. For~(ii) and the $\Qq$-part of~(iii), take $q=n+k$: then $M_{n+k}$ is a nonzero constant multiple of $\Qq$, and $N-2(q-1)=2n+k-2(n+k-1)=2-k\ge0$ whenever $k\le2$, so Corollary~\ref{cor:zeta}(ii),(iii) gives $\re w<0$ and $\abs w\le 2N+1=4n+2k+1$.
+
+For~(i) and the $\Pp$-part of~(iii), recall that $\Pp(z)=Q_{n+k,n}(-z)$, so $z_j$ is a zero of $\Pp$ if and only if $\zeta=-z_j$ is a zero of $M_n$ (corresponding to $q=n$). Here $N-2(q-1)=2n+k-2(n-1)=k+2>0$ for every $k\ge0$, so Corollary~\ref{cor:zeta}(i),(iii) yields $\re(-z_j)\le-(k+2)$, i.e.\ $\re z_j\ge k+2$, together with $\abs{z_j}=\abs\zeta\le 4n+2k+1$.
+\end{proof}
+
+\begin{remark}[Why companion-matrix bounds lose a power of $n$]\label{rem:fujiwara}
+It is instructive to see why classical root bounds applied directly to the power-basis coefficients of $\Pp$ fail to give $\abs{z_j}=O(n)$. For a monic polynomial $z^n+b_{n-1}z^{n-1}+\dots+b_0$, Fujiwara's bound is $2\max_{1\le j\le n}\abs{b_{n-j}}^{1/j}$. By Proposition~\ref{prop:rootsum}, the very first term $j=1$ for $\Pp$ already equals $\abs{b_{n-1}}=n(n+k+1)$, and in fact the maximum is attained at $j=1$, making Fujiwara's bound identically equal to $2n(n+k+1)=\Theta(n^2)$ (and similarly for Gershgorin's theorem on the companion matrix). Passing to the tridiagonal realization $A=-D+S$ distributes that trace $n(n+k+1)$ across $n$ diagonal entries of size $O(n)$ instead of concentrating it into a single matrix entry, recovering the true linear scale $O(n)$ immediately.
+\end{remark}
+
+\section{Transfer from the imaginary axis to the half-plane}\label{sec:transfer}
+
+Because a rational function is determined by finitely many algebraic parameters, passing from an imaginary-axis bound $\sup_{t\in\RR}\abs{A(it)/B(it)}\le M$ to the right half-plane $\Cp$ does not require Phragm\'en--Lindel\"of theorems at infinity: compactifying $\Cp$ onto the unit disc via the Cayley map reduces everything to the ordinary maximum modulus principle on $\overline{\mathbb D}$, provided we homogenize away the coordinate singularity at $w=1$.
+
+Specifically, let $c(w)=\frac{1+w}{1-w}$ and $c^{-1}(z)=\frac{z-1}{z+1}$. For $\abs w\le1$ with $w\ne1$,
+\begin{equation}\label{eq:cayleyre}
+\re c(w)=\frac{1-\abs w^2}{\abs{1-w}^2}\ \ge0,
+\qquad\text{with equality if and only if }\abs w=1,
+\end{equation}
+while for every $z\in\Cp$ we have $\abs{c^{-1}(z)}<1$ and $c(c^{-1}(z))=z$. Forming $(A/B)\circ c$ naively leaves $w=1$ undefined; clearing $(1-w)^D$ resolves $w=1$ cleanly.
+
+\begin{definition}\label{def:mob}
+For a real polynomial $R$ and an integer $D\ge\deg R$, define its degree-$D$ homogenized Cayley pullback by
+\[
+R^\sharp(w)=\sum_{i=0}^{D}R_i\,(1+w)^i(1-w)^{D-i},
+\]
+which is a polynomial in $w$ of degree at most $D$.
+\end{definition}
+
+\begin{lemma}\label{lem:mob}
+For every $w\ne1$ one has $R^\sharp(w)=(1-w)^D R(c(w))$, and at $w=1$ one has $R^\sharp(1)=R_D\,2^D$.
+\end{lemma}
+
+\begin{proof}
+When $w\ne1$, factoring out $(1-w)^D$ turns $(1+w)^i(1-w)^{D-i}$ into $(1-w)^D c(w)^i$. At $w=1$, every summand with $i<D$ vanishes, leaving $R_D(1+1)^D=R_D\,2^D$.
+\end{proof}
+
+\begin{theorem}[Maximum modulus transfer]\label{thm:transfer}
+Let $A,B\in\RR[z]$ be polynomials of degree at most $D$, and let $M\ge0$. Assume that:
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+\item $B_D\ne0$ and $B(v)\ne0$ for every $v\in\CC$ with $\re v\ge0$;
+\item $\abs{A_D/B_D}\le M$;
+\item $\abs{A(it)/B(it)}\le M$ for every $t\in\RR$.
+\end{enumerate}
+Then $\abs{A(z)/B(z)}\le M$ for every $z\in\Cp$.
+\end{theorem}
+
+\begin{proof}
+Set $\Phi(w)=A^\sharp(w)/B^\sharp(w)$ on $\overline{\mathbb D}$. Let us check that $B^\sharp$ has no zeros on $\overline{\mathbb D}$: at $w=1$, Lemma~\ref{lem:mob} and~(a) give $B^\sharp(1)=B_D 2^D\ne0$; for $\abs w\le1$ with $w\ne1$, we have $B^\sharp(w)=(1-w)^D B(c(w))\ne0$ because $\re c(w)\ge0$ by~\eqref{eq:cayleyre}. Thus $\Phi$ is holomorphic on an open neighborhood of $\overline{\mathbb D}$.
+
+Along the boundary circle $\abs w=1$, we have $\abs{\Phi(1)}=\abs{A_D/B_D}\le M$ by~(b), while for $\abs w=1$, $w\ne1$ relation~\eqref{eq:cayleyre} gives $c(w)=it$ ($t=\im c(w)\in\RR$), so $\abs{\Phi(w)}=\abs{A(it)/B(it)}\le M$ by~(c). By the maximum modulus principle on the closed unit disc, $\abs{\Phi(w)}\le M$ for all $\abs w\le1$. Evaluating at $w=c^{-1}(z)\in\mathbb D$ for any $z\in\Cp$ gives $\abs{A(z)/B(z)}=\abs{\Phi(c^{-1}(z))}\le M$.
+\end{proof}
+
+\begin{corollary}\label{cor:hinfty}
+For $k\in\{1,2\}$ and every $n\ge0$, $\norm{\rnk}_{H^\infty(\Cp)}\le1$ and $\sup_{z\in\Cp}\abs{\rnk'(z)}\le3/2$.
+\end{corollary}
+
+\begin{proof}
+For $\rnk=\Pp/\Qq$, apply Theorem~\ref{thm:transfer} with $D=n+k$ and $M=1$: condition~(a) holds by Theorem~\ref{thm:rootpole}(ii) and~\eqref{eq:lead}, condition~(b) holds trivially since $\deg\Pp=n<n+k$ forces $(\Pp)_D=0$, and condition~(c) is Proposition~\ref{prop:defect}.
+
+For $\rnk'=(\Pp'\Qq-\Pp\Qq')/\Qq^2$, apply Theorem~\ref{thm:transfer} with $D=2(n+k)$ and $M=3/2$: the numerator has degree at most $2n+k-1<D$ so $A_D=0$, the denominator $\Qq^2$ has degree $D$ and no zeros in $\overline{\Cp}$, and condition~(c) is Theorem~\ref{thm:deriv32}.
+\end{proof}
+
+Corollary~\ref{cor:hinfty} already controls the vertical-line supremum $\sup_{y\in\RR}\abs{\rnk'(x+iy)}\le 3/2$ uniformly on the near strip $0<x\le1$. All that remains is integrable decay as $x\to\infty$.
+
+\section{The half-plane bound and the uniform Besov estimate}\label{sec:besov}
+
+\subsection{The reflected Blaschke estimate}
+For any two complex numbers $z,\eta\in\CC$, expanding real and imaginary parts gives the fundamental identity
+\begin{equation}\label{eq:blid}
+\abs{z+\overline\eta}^2-\abs{z-\eta}^2=4\,(\re z)(\re\eta).
+\end{equation}
+Notice why the conjugate reflection $-\overline\eta$ (rather than $-\eta$) is essential in each individual factor: in $\abs{z+\eta}^2-\abs{z-\eta}^2=4\re(z\overline\eta)=4((\re z)(\re\eta)+(\im z)(\im\eta))$, the imaginary cross-term can easily overwhelm $(\re z)(\re\eta)$ when $\im z$ and $\im\eta$ have opposite signs (for example, at $\eta=1+10i$ and $z=\frac1{10}-10i$ one has $\abs{(z-\eta)/(z+\eta)}>18$). Once we multiply over all zeros of a \emph{real} polynomial, however, conjugate symmetry restores $\prod_\eta\abs{z+\overline\eta}=\prod_\eta\abs{z+\eta}=\abs{P(-z)}/\abs{\lead P}$, giving us both termwise contractivity and a root-free denominator!
+
+\begin{lemma}\label{lem:blaschke}
+Let $R>0$, let $S$ be a finite multiset of complex numbers $\eta$ satisfying $\re\eta\ge0$ and $\abs\eta\le R$, and let $z\in\Cp$. Then
+\[
+\prod_{\eta\in S}\abs{z-\eta}
+\ \le\
+\prod_{\eta\in S}\abs{z+\overline\eta}
+\ \cdot\
+\exp\Bigl(-\frac{2\,(\re z)\sum_{\eta\in S}\re\eta}{(\abs z+R)^2}\Bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+It suffices to check a single factor $\eta\in S$ and multiply over $S$. Put $u=2(\re z)(\re\eta)/(\abs z+R)^2\ge0$ and $\Lambda=\abs{z+\overline\eta}$. Since $\Lambda\le\abs z+\abs\eta\le\abs z+R$, we have $2u\Lambda^2\le 4(\re z)(\re\eta)$, so~\eqref{eq:blid} and the elementary inequality $1-s\le e^{-s}$ yield
+\[
+\abs{z-\eta}^2=\Lambda^2-4(\re z)(\re\eta)\le\Lambda^2(1-2u)\le\Lambda^2 e^{-2u}=(\Lambda e^{-u})^2.
+\]
+Taking nonnegative square roots completes the proof.
+\end{proof}
+
+\begin{proposition}\label{prop:Pdecay}
+For $k\ge0$, $n\ge1$, and every $z\in\Cp$,
+\[
+\abs{\Pp(z)}\ \le\ \abs{\Pp(-z)}\,
+\exp\Bigl(-\frac{2\,(\re z)\,n(n+k+1)}{\bigl(\abs z+4n+2k+1\bigr)^2}\Bigr).
+\]
+\end{proposition}
+
+\begin{proof}
+Let $S$ be the zero multiset of $\Pp$ and $L=\lead\Pp$. By Theorem~\ref{thm:rootpole}(i),(iii), every $\eta\in S$ satisfies $\re\eta\ge k+2>0$ and $\abs\eta\le R:=4n+2k+1$, while Proposition~\ref{prop:rootsum} gives $\sum_{\eta\in S}\re\eta=\sum_{\eta\in S}\eta=n(n+k+1)$. Lemma~\ref{lem:blaschke} therefore gives the stated exponential factor times $\abs L\prod_{\eta\in S}\abs{z+\overline\eta}$. Since $\abs{z+\overline\eta}=\abs{\overline{z+\overline\eta}}=\abs{(-\overline z)-\eta}$ and $\Pp$ has real coefficients, we have $\abs L\prod_{\eta\in S}\abs{z+\overline\eta}=\abs{\Pp(-\overline z)}=\abs{\overline{\Pp(-z)}}=\abs{\Pp(-z)}$.
+\end{proof}
+
+\subsection{High-frequency decay on the imaginary axis}
+Proposition~\ref{prop:Pdecay} gives strong exponential damping whenever $\abs z\lesssim n$, but its exponent weakens when $\abs z\gg n$. To cover large frequencies $\abs z\gg n$, we extract algebraic decay of $\rnk(it)$ for $\abs t\ge 5n$ from the Kummer ratio bound of Lemma~\ref{lem:ratiobd}.
+
+\begin{lemma}\label{lem:highfreq}
+Let $k\in\{1,2\}$, $n\ge1$, and $\abs t\ge5n$. Then
+\[
+\abs{\Pp(it)}^2\ \le\ \frac{25}9\,c_n\,t^{2n},
+\qquad
+c_n=\Bigl(\frac{(n+k)!}{(2n+k)!}\Bigr)^2 .
+\]
+\end{lemma}
+
+\begin{proof}
+Put $T=t^2\ge 25n^2$ and write $\abs{\Pp(it)}^2=\sum_{m=0}^n p_m T^m$ with $p_m>0$ and $p_n=c_n$. By Lemma~\ref{lem:ratiobd}, for $1\le s\le n$,
+\[
+p_{n-s}\,T^{\,n-s}\ \le\ \frac{16n^2}{T}\,p_{n-s+1}T^{\,n-s+1}\ \le\ \frac{16}{25}\,p_{n-s+1}T^{\,n-s+1}.
+\]
+Inducting on $s$ gives $p_{n-s}T^{n-s}\le (16/25)^s p_n T^n$, and summing the geometric series yields $\abs{\Pp(it)}^2\le c_n T^n(1-16/25)^{-1}=\frac{25}{9}c_n t^{2n}$.
+\end{proof}
+
+\begin{proposition}[Weighted bound on the imaginary axis]\label{prop:weightedaxis}
+For $k\in\{1,2\}$, $n\ge1$, and every $t\in\RR$,
+\begin{equation}\label{eq:36}
+\Bigl(1+\frac{t^2}{n^2}\Bigr)\abs{\Pp(it)}^2\ \le\ 36\,\abs{\Qq(it)}^2 .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For $\abs t\le 5n$, we have $1+t^2/n^2\le 26\le 36$ and $\abs{\Pp(it)}^2\le\abs{\Qq(it)}^2$ by Proposition~\ref{prop:defect}.
+
+For $\abs t\ge 5n$, we have $1+t^2/n^2\le\frac{26}{25}(t^2/n^2)$, so Lemma~\ref{lem:highfreq} gives
+\[
+\Bigl(1+\frac{t^2}{n^2}\Bigr)\abs{\Pp(it)}^2
+\le\frac{26}{25}\cdot\frac{t^2}{n^2}\cdot\frac{25}{9}\,c_n t^{2n}
+=\frac{26}{9}\,\frac{\lambda_k^2}{n^2}\;c_{n+k}\,t^{2n+2},
+\]
+where $\lambda_k=(n+k)!/n!$ satisfies $c_n=\lambda_k^2 c_{n+k}$ by Corollary~\ref{cor:qcoeff}. When $k=1$, $\lambda_1=n+1\le 2n$, giving $\frac{104}{9}c_{n+1}t^{2(n+1)}\le 36\,c_{n+1}t^{2(n+1)}$. When $k=2$, $\lambda_2=(n+1)(n+2)\le 6n^2$ and $n^2\le t^2/25$, giving $104\,n^2 c_{n+2}t^{2n+2}\le\frac{104}{25}c_{n+2}t^{2(n+2)}\le 36\,c_{n+2}t^{2(n+2)}$. Since all coefficients of $\abs{\Qq(it)}^2$ are nonnegative, $c_{n+k}t^{2(n+k)}\le\abs{\Qq(it)}^2$ in both cases.
+\end{proof}
+
+\subsection{The weighted half-plane bound and the main theorem}
+
+\begin{theorem}\label{thm:weighted}
+For $k\in\{1,2\}$, $n\ge1$, and every $z\in\Cp$,
+\[
+\abs{\rnk(z)}^2\ \le\ \frac{540}{\re z}.
+\]
+\end{theorem}
+
+\begin{proof}
+Write $x=\re z>0$ and $\rho=\abs z$, and introduce the zero-flipped auxiliary rational function
+\[
+\Psi(z)=\Bigl(1+\frac zn\Bigr)\frac{\Pp(-z)}{\Qq(z)} .
+\]
+Notice the role of $\Psi$: replacing $\Pp(z)$ by $\Pp(-z)$ strips out the reflected Blaschke product of all numerator zeros, leaving a rational function that still enjoys the $(1+\abs t/n)$ frequency weight on $i\RR$ and has no poles in $\overline{\Cp}$.
+
+\emph{Step 1: $\abs{\Psi(z)}\le6$ on $\Cp$.} We apply Theorem~\ref{thm:transfer} to $A(z)=(1+z/n)\Pp(-z)$ and $B(z)=\Qq(z)$ with $D=n+k$ and $M=6$. Condition~(a) is Theorem~\ref{thm:rootpole}(ii). For condition~(b), $\deg A=n+1$, so $A_D=0$ when $k=2$, whereas for $k=1$ we have $\abs{A_{n+1}/B_{n+1}}=\frac1n\frac{(n+1)!}{n!}=(n+1)/n\le 2\le 6$. For condition~(c), $\abs{\Pp(-it)}=\abs{\overline{\Pp(it)}}=\abs{\Pp(it)}$, so $\abs{A(it)}^2=(1+t^2/n^2)\abs{\Pp(it)}^2\le 36\abs{B(it)}^2$ by Proposition~\ref{prop:weightedaxis}.
+
+\emph{Step 2: combining high-frequency and Blaschke damping.} Set
+\[
+\sigma=\frac{n^2}{(n+\rho)^2}\in(0,1],
+\qquad
+u=\frac{2x\,n(n+k+1)}{(\rho+4n+2k+1)^2} .
+\]
+Because $x>0$, we have $(n+x)^2+y^2\ge n^2+\rho^2\ge\frac12(n+\rho)^2$, which rearranges to
+\begin{equation}\label{eq:sigE}
+\Bigl|1+\frac zn\Bigr|^2=\frac{(n+x)^2+y^2}{n^2}\ \ge\ \frac1{2\sigma}.
+\end{equation}
+Combining Proposition~\ref{prop:Pdecay} ($\abs{\Pp(z)}\le\abs{\Pp(-z)}e^{-u}$) with Step~1 ($\abs{1+z/n}\,\abs{\Pp(-z)}\le 6\abs{\Qq(z)}$) and~\eqref{eq:sigE} gives
+\[
+\abs{\rnk(z)}^2=\frac{\abs{\Pp(z)}^2}{\abs{\Qq(z)}^2}\ \le\ \frac{36\,e^{-2u}}{\abs{1+z/n}^2}\ \le\ 72\,\sigma\,e^{-2u}.
+\]
+
+\emph{Step 3: scale-free optimization over $\sigma$.} Since $n\ge1$ and $k\le2$, we have $\rho+4n+2k+1\le\rho+9n\le 9(n+\rho)$ and $n(n+k+1)\ge n^2$, whence
+\[
+2u\ \ge\ \frac{4x\,n^2}{81(n+\rho)^2}\ =\ \frac{4x}{81}\,\sigma .
+\]
+Notice how $n$ and $\rho$ have collapsed into the single dimensionless parameter $\sigma$! Setting $a=4x/81>0$ and using $s e^{-s}\le e^{-1}$ for $s=a\sigma$, we obtain
+\[
+\abs{\rnk(z)}^2\le 72\,\sigma\,e^{-a\sigma}=\frac{72}{a}\,(a\sigma)e^{-a\sigma}\le\frac{72}{a}\,e^{-1}=\frac{1458}{e\,x}\le\frac{540}{x},
+\]
+since $e^{-1}\le 10/27$.
+\end{proof}
+
+\begin{theorem}\label{thm:tail}
+For $k\in\{1,2\}$, $n\ge1$, and every $z\in\Cp$,
+\[
+\abs{\rnk'(z)}\ \le\ 66\,(\re z)^{-3/2}.
+\]
+\end{theorem}
+
+\begin{proof}
+Let $x=\re z>0$. Every point $\xi$ in the closed disc $\abs{\xi-z}\le x/2$ satisfies $\re\xi\ge x/2>0$, so $\rnk$ is holomorphic there and satisfies $\abs{\rnk(\xi)}\le\sqrt{540/(x/2)}=\sqrt{1080/x}$ by Theorem~\ref{thm:weighted}. Cauchy's derivative inequality on the circle $\abs{\xi-z}=x/2$ yields
+\[
+\abs{\rnk'(z)}\le\frac{\sqrt{1080/x}}{x/2}=2\sqrt{1080}\;x^{-3/2}\le 66\,x^{-3/2},
+\]
+since $1080<1089=33^2$.
+\end{proof}
+
+\subsection{Assembly of the Besov norm}
+Recall from~\eqref{eq:bnorm} the vertical column supremum $\mathcal C f(\alpha)=\sup_{\beta\in\RR}\abs{f'(\alpha+i\beta)}$ for $\alpha>0$. Before integrating $\mathcal C f$ in Lean's Bochner/Lebesgue library, one checks its measurability by reducing the uncountable supremum to rational ordinates.
+
+\begin{lemma}\label{lem:meas}
+Let $f$ be holomorphic on $\Cp$ and suppose that $\{\abs{f'(\alpha+i\beta)}:\beta\in\RR\}$ is bounded for each $\alpha>0$. Then
+\[
+\mathcal C f(\alpha)=\sup_{\beta\in\mathbb Q}\abs{f'(\alpha+i\beta)}\qquad(\alpha>0),
+\]
+and $\mathcal C f$ is measurable on $(0,\infty)$.
+\end{lemma}
+
+\begin{proof}
+For each fixed $\alpha>0$, continuity of $\beta\mapsto\abs{f'(\alpha+i\beta)}$ and density of $\mathbb Q$ in $\RR$ imply that the supremum over $\RR$ coincides with the countable supremum over $\mathbb Q$. For each fixed $\beta\in\mathbb Q$, $\alpha\mapsto\abs{f'(\alpha+i\beta)}$ is continuous and hence measurable, so $\mathcal C f$ is measurable as a countable supremum of measurable functions.
+\end{proof}
+
+\begin{theorem}\label{thm:besovmain}
+For $k\in\{1,2\}$ and every $n\ge1$,
+\[
+\norm{\rnk}_{H^\infty(\Cp)}\le1,
+\qquad
+\norm{\rnk}_{\BB_0}\le\frac{267}2,
+\qquad
+\norm{\rnk}_{\BB}\le\frac{269}2 .
+\]
+\end{theorem}
+
+\begin{proof}
+The $H^\infty(\Cp)$ bound is Corollary~\ref{cor:hinfty}. For the seminorm, define the piecewise majorant
+\[
+m(\alpha)=\begin{cases}3/2,&0<\alpha\le1,\\[2pt]66\,\alpha^{-3/2},&\alpha>1.\end{cases}
+\]
+By Corollary~\ref{cor:hinfty} and Theorem~\ref{thm:tail}, $\mathcal C\rnk(\alpha)\le m(\alpha)$ for every $\alpha>0$, and $\mathcal C\rnk$ is measurable by Lemma~\ref{lem:meas}. Integrating over $(0,\infty)$ gives
+\[
+\norm{\rnk}_{\BB_0}\le\int_0^1\frac32\,d\alpha+\int_1^\infty 66\,\alpha^{-3/2}\,d\alpha=\frac32+132=\frac{267}2,
+\]
+and adding $\norm{\rnk}_{H^\infty(\Cp)}\le1$ yields $\norm{\rnk}_{\BB}\le 269/2$.
+\end{proof}
+
+This completes the proof of Theorem~\ref{thm:main}. Let us record the immediate operator-theoretic consequence via the $\BB$-calculus of Batty, Gomilko, and Tomilov \cite{BattyGomilkoTomilov2021}.
+
+\begin{corollary}[Uniform operator stability; not formalized]\label{cor:operator}
+Let $-A$ generate a bounded $C_0$-semigroup on a Banach space $X$, and suppose that $A$ admits a bounded $\BB$-functional calculus $\norm{f(A)}\le C_A\norm f_{\BB}$ for all $f\in\BB$. Then for $k\in\{1,2\}$,
+\[
+\sup_{n\ge1,\ t>0}\norm{\rnk(tA)}\ \le\ \frac{269}{2}\,C_A<\infty .
+\]
+\end{corollary}
+
+\begin{proof}
+The $\BB$-norm~\eqref{eq:bnorm} is dilation-invariant: for $f_t(z)=f(tz)$ ($t>0$), $\norm{f_t}_{H^\infty(\Cp)}=\norm f_{H^\infty(\Cp)}$ and $\norm{f_t}_{\BB_0}=\int_0^\infty t\,\mathcal C f(t\alpha)\,d\alpha=\norm f_{\BB_0}$. Apply the calculus to $z\mapsto\rnk(tz)$ and invoke Theorem~\ref{thm:besovmain}.
+\end{proof}
+
+\section{The Hille--Phillips algebra of Laplace transforms}\label{sec:hp}
+
+Why is it valuable to pass to the Besov algebra $\BB$ rather than working solely in the classical Hille--Phillips algebra $\LM$ \cite{HillePhillips1957} of Laplace--Stieltjes transforms $f(z)=\int_{[0,\infty)}e^{-zs}\,d\mu(s)$ (with total-variation norm $\norm f_{\LM}=\abs\mu([0,\infty))$)? Unlike $\BB$, the Hille--Phillips calculus applies to \emph{every} generator of a bounded $C_0$-semigroup on an arbitrary Banach space, where rational schemes need not enjoy uniform stability in $n$ (and numerically $\norm{\rnk}_{\LM}$ grows steadily with $n$); bounding how fast $\norm{\rnk}_{\LM}$ can grow quantifies the worst-case Banach-space overhead of subdiagonal Pad\'e schemes.
+
+For $k\ge1$, $\rnk$ is strictly proper ($\deg\Pp=n<n+k=\deg\Qq$) and has all its poles in the open left half-plane by Theorem~\ref{thm:rootpole}(ii). Hence its representing measure is purely absolutely continuous on $(0,\infty)$; when the poles $w_i$ are simple, residue inversion gives
+\begin{equation}\label{eq:density}
+\begin{gathered}
+\rnk(z)=\int_0^\infty e^{-zs}g_{n,k}(s)\,ds,
+\qquad
+g_{n,k}(s)=\sum_i\frac{\Pp(w_i)}{\Qq'(w_i)}\,e^{w_i s},\\
+\norm{\rnk}_{\LM}=\norm{g_{n,k}}_{L^1(0,\infty)} .
+\end{gathered}
+\end{equation}
+The classical identification~\eqref{eq:density} is used only to interpret the result below and is not formalized; what is formalized is Carlson's inequality on $(0,\infty)$, the $L^2(i\RR)$ bounds for $\rnk$ and $\rnk'$, and the resulting $O(n^{1/2})$ estimate under Definition~\ref{def:laplace}.
+
+\subsection{Carlson's inequality on the half-line and \texorpdfstring{$L^2(i\RR)$}{L\textasciicircum 2(iR)} bounds}
+
+\begin{theorem}\label{thm:carlson}
+Let $g:(0,\infty)\to\CC$ be measurable with $\abs g^2$ and $s^2\abs g^2$ integrable on $(0,\infty)$, and put $A=\int_0^\infty\abs{g(s)}^2ds$, $B=\int_0^\infty s^2\abs{g(s)}^2ds$. Then
+\[
+\int_0^\infty\abs{g(s)}\,ds\ \le\ \sqrt{\pi\sqrt{AB}},
+\qquad\text{that is,}\qquad
+\norm g_{L^1(0,\infty)}\le\sqrt\pi\,\norm g_{L^2(0,\infty)}^{1/2}\,\norm{sg}_{L^2(0,\infty)}^{1/2}.
+\]
+\end{theorem}
+
+\begin{proof}
+If $A=0$ or $B=0$, then $g=0$ almost everywhere on $(0,\infty)$ and both sides vanish. Assume $A,B>0$. For any parameters $b,\lambda>0$, put $W(s)=1+(bs)^2$; completing the square gives $\abs{g(s)}\le\frac\lambda{2W(s)}+\frac{W(s)}{2\lambda}\abs{g(s)}^2$ pointwise. Since $\int_0^\infty W(s)^{-1}ds=\frac\pi{2b}$, integrating over $(0,\infty)$ yields
+\[
+\int_0^\infty\abs{g(s)}\,ds\ \le\ \frac{\lambda\pi}{4b}+\frac{A+b^2B}{2\lambda}.
+\]
+Choosing $b=\sqrt{A/B}$ makes $A+b^2B=2A$, and minimizing $\lambda\frac{\pi}{4b}+\frac{A}{\lambda}$ over $\lambda>0$ yields $2\sqrt{\frac{\pi A}{4b}}=\sqrt{\pi\sqrt{AB}}$.
+\end{proof}
+
+\begin{remark}
+Care is needed with constants across different Fourier normalizations: on the whole line with $\widehat f(\xi)=\int_\RR f(x)e^{-i\xi x}dx$, testing on the Gaussian $f(x)=e^{-x^2/2}$ ($\norm{\widehat f}_{L^1}=2\pi$, $\norm f_{L^2}=\pi^{1/4}$, $\norm{f'}_{L^2}=(\sqrt\pi/2)^{1/2}$) shows that any whole-line constant in $\norm{\widehat f}_{L^1}\le C\norm f_{L^2}^{1/2}\norm{f'}_{L^2}^{1/2}$ must be at least $2\pi/\bigl(\pi^{1/4}(\sqrt\pi/2)^{1/2}\bigr)^{1/2}=2^{5/4}\pi^{3/4}\approx 5.6124$. For a causal density supported on $(0,\infty)$, integrating against $(1+b^2s^2)^{-1}$ over $(0,\infty)$ rather than $\RR$ gains a factor of $2$, giving the sharp half-line constant $\sqrt\pi$ above and $1/\sqrt2$ after the $2\pi$ Plancherel scaling in Theorem~\ref{thm:hp}.
+\end{remark}
+
+\begin{proposition}\label{prop:l2}
+For $k\in\{1,2\}$ and every $n\ge1$,
+\[
+\int_\RR\abs{\rnk(it)}^2\,dt\ \le\ 36\pi n,
+\qquad
+\int_\RR\abs{\rnk'(it)}^2\,dt\ \le\ 576\pi n .
+\]
+\end{proposition}
+
+\begin{proof}
+Dividing~\eqref{eq:36} by $\abs{\Qq(it)}^2$ gives $\abs{\rnk(it)}^2\le 36n^2/(n^2+t^2)$, whose integral over $\RR$ is $36\pi n$. Next we check that $\abs{\rnk'(it)}^2\le 576n^2/(n^2+t^2)$ for all $t\in\RR$. On $\abs t\le n$, $576n^2/(n^2+t^2)\ge 288$, whereas $\abs{\rnk'(it)}^2\le 9/4$ by Theorem~\ref{thm:deriv32}. On $\abs t>n$, we bound the Wronskian term in~\eqref{eq:rprime} by retaining only the top term $c_{n+k}t^{2(n+k)}$ of $\abs{\Qq(it)}^2$:
+\[
+\frac{\abs{w_{n,n+k}}\abs t^{2n+k}}{\abs{\Qq(it)}^2}\ \le\ \frac{n!\,(n+k)!}{((2n+k)!)^2}\cdot\Bigl(\frac{(2n+k)!}{n!}\Bigr)^2\abs t^{-k}=\frac{(n+k)!}{n!}\,\abs t^{-k}\ \le\ \frac{6n}{\abs t},
+\]
+since $n+1\le 6n$ for $k=1$ and $(n+1)(n+2)\le 6n^2<6n\abs t$ for $k=2$. Since $\abs{\rnk(it)}\le 6n/\abs t$ as well,~\eqref{eq:rprime} implies $\abs{\rnk'(it)}\le 12n/\abs t$, so $\abs{\rnk'(it)}^2\le 144n^2/t^2\le 288n^2/(n^2+t^2)\le 576n^2/(n^2+t^2)$. Integrating over $\RR$ gives $576\pi n$.
+\end{proof}
+
+\subsection{The Plancherel bridge and the \texorpdfstring{$O(n^{1/2})$}{O(n\textasciicircum\{1/2\})} upper bound}
+Passing from the $L^2(i\RR)$ integrals of Proposition~\ref{prop:l2} to the half-line moments $\int_0^\infty\abs{g}^2$ and $\int_0^\infty s^2\abs{g}^2$ uses Plancherel's theorem for causal Laplace transforms. Because this Fourier--Laplace boundary-trace identification is not yet packaged in Mathlib in ready-to-apply form, we encapsulate it cleanly in a five-field Lean structure so that its exact analytic scope is transparent.
+
+\begin{definition}[The Lean structure \code{LaplaceRepresentation}; fields (d)--(e) unformalized for $g_{n,k}$]\label{def:laplace}
+For $f$ holomorphic on $\Cp$ and $g:(0,\infty)\to\CC$, we say that $g$ represents $f$ if:
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+\item $\abs g^2$ is integrable on $(0,\infty)$;
+\item $s^2\abs{g}^2$ is integrable on $(0,\infty)$;
+\item $f(z)=\int_0^\infty e^{-zs}g(s)\,ds$ for every $z\in\Cp$;
+\item $2\pi\int_0^\infty\abs{g(s)}^2ds=\int_\RR\abs{f(it)}^2dt$;
+\item $2\pi\int_0^\infty s^2\abs{g(s)}^2ds=\int_\RR\abs{f'(it)}^2dt$.
+\end{enumerate}
+\end{definition}
+
+For the exponential sum $g_{n,k}$ in~\eqref{eq:density}, whose exponents all satisfy $\re w_i<0$, conditions~(a)--(e) hold classically by Plancherel's theorem applied to $g_{n,k}\mathbf{1}_{(0,\infty)}$ and $-s g_{n,k}\mathbf{1}_{(0,\infty)}$.
+
+\begin{theorem}\label{thm:hp}
+Let $k\in\{1,2\}$ and $n\ge1$, and let $g$ represent $\rnk$ in the sense of Definition~\ref{def:laplace}. Then
+\[
+\norm g_{L^1(0,\infty)}\ \le\ \sqrt{72\pi}\,\sqrt n\ =\ 15.0398\ldots\sqrt n\ \le\ 16\sqrt n .
+\]
+\end{theorem}
+
+\begin{proof}
+Put $R=\int_\RR\abs{\rnk(it)}^2dt$ and $\Delta=\int_\RR\abs{\rnk'(it)}^2dt$. Substituting $A=R/(2\pi)$ and $B=\Delta/(2\pi)$ from Definition~\ref{def:laplace}(d),(e) into Theorem~\ref{thm:carlson} gives $\norm g_{L^1(0,\infty)}\le 2^{-1/2}(R\Delta)^{1/4}$. By Proposition~\ref{prop:l2}, $R\Delta\le (36\pi n)(576\pi n)=12^4\pi^2 n^2$, whence $\norm g_{L^1(0,\infty)}\le 12\sqrt{\pi n/2}=\sqrt{72\pi}\,\sqrt n\le 16\sqrt n$.
+\end{proof}
+
+\subsection{Why the sharp \texorpdfstring{$\LM$}{LM}-growth exponent remains open}\label{sec:nolower}
+We emphasize that Theorem~\ref{thm:hp} is strictly an upper bound; no matching lower bound is proved here. Two analytical observations explain why establishing the true asymptotic order of $\norm{\rnk}_{\LM}$ is nontrivial:
+\begin{itemize}[leftmargin=2.0em]
+\item \emph{Inadequacy of $L^2/L^\infty$ comparison.} A natural first attempt to prove a growing lower bound is to apply $\norm{g_{n,k}}_{L^1}\ge\norm{g_{n,k}}_{L^2}^2/\norm{g_{n,k}}_{L^\infty}$. However, while Plancherel gives $\norm{g_{n,k}}_{L^2}^2=(2\pi)^{-1}\norm{\rnk(i\cdot)}_{L^2}^2\asymp n$ (numerically $\approx 0.85\,n$ for $k=1$), the initial-value relation $g_{n,1}(0^+)=\lim_{z\to\infty}z\,r_{[n,n+1]}(z)=(-1)^n(n+1)$ forces $\norm{g_{n,1}}_{L^\infty}\gtrsim n$ as well! Consequently, $\norm{g_{n,k}}_{L^2}^2/\norm{g_{n,k}}_{L^\infty}$ remains $O(1)$ for all $n$ (numerically rising only from $0.625$ at $n=1$ to $0.837$ at $n=64$).
+\item \emph{Pre-asymptotic numerical behavior.} High-precision evaluation of $\norm{g_{n,k}}_{L^1(0,\infty)}$ over $1\le n\le 64$ (Table~\ref{tab:hp}) shows $\norm{r_{[n,n+1]}}_{\LM}/\sqrt n$ decreasing monotonically from $1.3737$ to $0.6176$, whereas $\norm{r_{[n,n+1]}}_{\LM}/n^{1/3}$ remains nearly flat around $1.21$--$1.24$ (with log-log least-squares slope $0.3315$ over $4\le n\le64$ for $k=1$, and $0.2562$ over $4\le n\le32$ for $k=2$). Heuristically, the pole of $\rnk$ closest to $i\RR$ recedes at distance $\asymp n^{1/3}$, governing the decay scale of the oscillatory wave packet $g_{n,k}(s)$. Settling the true asymptotic exponent rigorously remains an inviting open problem.
+\end{itemize}
+
+\section{Numerical experiments}\label{sec:stand}
+
+To illustrate the quantitative behavior of the constants in Theorems~\ref{thm:main}, \ref{thm:rootpole}, and~\ref{thm:hp}, the repository includes a standalone verification script (\texttt{scripts/verify\_subdiagonal\_pade\_besov.py}, writing structured output to \texttt{scripts/subdiagonal\_pade\_besov\_verification.json}). Exact polynomial identities are verified in exact rational arithmetic, while root computations and norm quadratures use arbitrary-precision arithmetic (\texttt{mpmath}). None of the formal proofs in Lean depends on these computations.
+
+\begin{table}[htbp]
+\centering
+\caption{Extremal zeros of $\Pp$ and poles of $\rnk$ (zeros of $\Qq$), computed from the three-term recurrence and polished by Aberth iteration at $2n+40$ decimal digits, verified against the exact root sum $n(n+k+1)$. Compare Theorem~\ref{thm:rootpole} ($\min_j\re z_j\ge k+2$, $\max_j\abs{z_j}/n\le(4n+2k+1)/n$, $\max_i\re w_i<0$) and Remark~\ref{rem:fujiwara} (Fujiwara bound $/n=2(n+k+1)$).}\label{tab:roots}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$k$ & $n$ & $\min_j\re z_j$ & $\max_j\abs{z_j}/n$ & $\max_i\re w_i$ & Fujiwara bound $/n$\\
+\midrule
+1 & 1 & 3.0000 & 3.0000 & $-2.0000$ & 6\\
+1 & 3 & 4.6758 & 2.0325 & $-3.2128$ & 10\\
+1 & 8 & 6.6718 & 1.8676 & $-4.9661$ & 20\\
+1 & 20 & 9.1358 & 1.8742 & $-7.2998$ & 44\\
+1 & 32 & 10.6909 & 1.8927 & $-8.8117$ & 68\\
+\addlinespace[2pt]
+2 & 1 & 4.0000 & 4.0000 & $-1.6871$ & 8\\
+2 & 3 & 5.6743 & 2.3692 & $-2.6647$ & 12\\
+2 & 8 & 7.6666 & 1.9949 & $-4.2345$ & 22\\
+2 & 20 & 10.1301 & 1.9251 & $-6.4531$ & 46\\
+2 & 32 & 11.6857 & 1.9244 & $-7.9250$ & 70\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:roots} shows that the lower bound $\min_j\re z_j\ge k+2$ of Theorem~\ref{thm:rootpole}(i) is attained with equality at $n=1$ for both $k=1$ and $k=2$, while for larger $n$ the zeros drift further right. Likewise, $\max_j\abs{z_j}/n$ reaches $1.89$ ($k=1$) and $1.92$ ($k=2$) at $n=32$ on its slow approach toward the classical Saff--Varga asymptotic limit $2$ \cite{SaffVarga1975}, within a factor of roughly two of our elementary bound $4+(2k+1)/n$, whereas the companion-matrix Fujiwara bound $2(n+k+1)$ diverges linearly in $n$.
+
+\begin{table}[htbp]
+\centering
+\caption{Numerical evaluation of $\norm{\rnk}_{\BB}=\norm{\rnk}_{H^\infty(\Cp)}+\norm{\rnk}_{\BB_0}$. Vertical suprema are evaluated on a refined $y$-grid (yielding lower estimates) and integrated on a logarithmic $x$-grid with ten nodes per decade over $[10^{-5},10^{7}]$ (at $k=1,n=4$, refinement from $8$ to $16,32,64$ nodes per decade shifts the integral only from $1.240412$ to $1.240416$). Theorem~\ref{thm:main} gives the rigorous upper bound $269/2=134.5$.}\label{tab:besov}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+$n$ & 1 & 2 & 4 & 8 & 16 & 32\\
+\midrule
+$\norm{r_{[n,n+1]}}_{\BB}$ & 2.23151 & 2.22098 & 2.24042 & 2.26480 & 2.28360 & 2.29518\\
+$\norm{r_{[n,n+2]}}_{\BB}$ & 2.06736 & 2.05850 & 2.05805 & 2.06009 & 2.06171 & 2.06242\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:besov} confirms that $\norm{\rnk}_{\BB}$ is not only uniformly bounded in $n$, as proved in Theorem~\ref{thm:main}, but remarkably small: the successive doubling increments for $k=1$ ($-0.0105,0.0194,0.0244,0.0188,0.0116$) eventually decrease toward a limit near $2.30$, while for $k=2$ the norm stays within $[2.058,2.068]$ across the entire table. Why is our rigorous constant $269/2$ larger by two orders of magnitude? Two deliberate simplifications account for almost all of the gap: first, the piecewise majorant $m(\alpha)$ switches at $\alpha=1$ rather than at the crossing point $44^{2/3}\approx 12.5$; second, the rigorous tail constant $66$ in Theorem~\ref{thm:tail} majorizes an actual weighted supremum $\sup_{x>0,y\in\RR}x^{3/2}\abs{r_{[n,n+1]}'(x+iy)}$ that decreases monotonically from $0.456773$ at $n=1$ toward the exact exponential limit $(3/2)^{3/2}e^{-3/2}\approx 0.409916$ (and similarly, for $k=2$, $\sup x^2\abs{r_{[n,n+2]}'(x+iy)}$ decreases from $0.570021$ at $n=1$ toward $4e^{-2}\approx 0.541341$).
+
+\begin{table}[htbp]
+\centering
+\caption{Hille--Phillips norm $\norm{\rnk}_{\LM}=\norm{g_{n,k}}_{L^1(0,\infty)}$, evaluated at $4n+60$ decimal digits by isolating all positive sign-change intervals of $g_{n,k}$ and summing exact exponential antiderivatives, subject to the conservation check $\abs{\int_0^\infty g_{n,k}(s)\,ds-1}<10^{-20}$.}\label{tab:hp}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$n$ & $\norm{r_{[n,n+1]}}_{\LM}$ & $/\sqrt n$ & $/n^{1/3}$\\
+\midrule
+1 & 1.37374 & 1.37374 & ---\\
+2 & 1.62264 & 1.14738 & ---\\
+4 & 1.97339 & 0.98670 & 1.24316\\
+8 & 2.44286 & 0.86368 & 1.22143\\
+16 & 3.05875 & 0.76469 & 1.21387\\
+32 & 3.86743 & 0.68367 & 1.21816\\
+64 & 4.94055 & 0.61757 & 1.23514\\
+\midrule
+$n$ & $\norm{r_{[n,n+2]}}_{\LM}$ & $/\sqrt n$ & $/n^{1/3}$\\
+\midrule
+4 & 1.60002 & 0.80001 & 1.00795\\
+8 & 1.88162 & 0.66525 & 0.94081\\
+16 & 2.25110 & 0.56278 & 0.89335\\
+32 & 2.72444 & 0.48162 & 0.85815\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Finally, a word of numerical caution explaining the working precision $4n+60$ in Table~\ref{tab:hp}: the partial-fraction residues $\Pp(w_i)/\Qq'(w_i)$ in~\eqref{eq:density} grow rapidly with $n$, reaching $3.84\times 10^{18}$ at $(k,n)=(1,32)$ and $1.02\times 10^{37}$ at $(1,64)$, so evaluating $g_{n,k}(s)$ near $s=0$ involves catastrophic cancellation of the same magnitude. Standard $53$-bit floating-point arithmetic fails completely already at $n=32$ (corrupting the largest residue to $3.19\times 10^{18}$ and violating $\int_0^\infty g_{n,1}(s)\,ds=1$ by sixteen orders of magnitude); high-precision arithmetic with explicit conservation checks is indispensable here.
+
+\section{Open problems}\label{sec:open}
+
+Several natural questions remain open:
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+\item \emph{Sharp growth of $\norm{\rnk}_{\LM}$.} Determine the exact asymptotic growth rate of $\norm{\rnk}_{\LM}$ as $n\to\infty$ for $k\in\{1,2\}$. In particular, does $\norm{r_{[n,n+1]}}_{\LM}\asymp n^{1/3}$, or does the exponent drift higher for $n\gg 64$? Proving any unbounded lower bound $\norm{\rnk}_{\LM}\to\infty$ directly from the residue sum~\eqref{eq:density} appears to require quantitative control of the spectral gap $\max_i\re w_i<0$.
+\item \emph{Quantitative pole distance from $i\RR$ via the skew-symmetric recurrence.} Corollary~\ref{cor:zeta}(ii) gives $\re w_i\le -(2n+k)/S_{n+k}(w_i)$. Can one bound the eigenvector norm $S_{n+k}(w_i)$ from above directly from the recurrence~\eqref{eq:vrecurrence} so as to obtain an explicit power-law gap $\max_i\re w_i\le -c\,n^{-\alpha}$ (or $-c\,n^{1/3}$)?
+\item \emph{Sharp Besov constants and monotonicity.} Table~\ref{tab:besov} suggests $\sup_{n\ge1}\norm{r_{[n,n+1]}}_{\BB}\approx 2.30$ and $\sup_{n\ge1}\norm{r_{[n,n+2]}}_{\BB}\approx 2.07$. Are the sequences $n\mapsto\norm{r_{[n,n+1]}}_{\BB_0}$ eventually increasing, and can their exact limits as $n\to\infty$ be expressed in terms of an entire limit function?
+\item \emph{Sharp weighted decay constants on $i\RR$.} Whereas Proposition~\ref{prop:weightedaxis} establishes the first-order weighted bound $\sqrt{1+t^2/n^2}\abs{\rnk(it)}\le 6$ for both $k\in\{1,2\}$, heuristic scaling near the oscillatory-to-decay transition $\abs t\approx 2n$ (where $(1+\abs t/n)^k\approx 3^k$ while $\abs{\rnk(it)}$ transitions from $1$ to $\abs t^{-k}$ decay) and numerical evaluations up to $n=2048$ ($2.97$ for $k=1$ and $8.85$ for $k=2$) suggest that $\sup_{t\in\RR}(1+\abs t/n)^k\abs{\rnk(it)}$ converges to $3^k$ as $n\to\infty$, though non-monotonically: for $k=1$ it dips from $2.75$ ($n=1$) to $2.47$ ($n=3$) before rising to $2.74$ ($n=32$), while for $k=2$ it starts at $12.11>9$ ($n=1$), dips to $7.18$ ($n=8$), and rises through $7.56$ ($n=24$) and $7.70$ ($n=32$). Prove that $\lim_{n\to\infty}\sup_{t\in\RR}(1+\abs t/n)^k\abs{\rnk(it)}=3^k$, and determine the exact uniform suprema $\sup_{n\ge1,t\in\RR}(1+\abs t/n)^k\abs{\rnk(it)}$ and $\sup_{n\ge1,t\in\RR}(1+\abs t/(n+k))^k\abs{\rnk(it)}$ for $k\in\{1,2\}$.
+\item \emph{Formalization of the Laplace--Plancherel bridge.} Supplying a Mathlib proof that every rational function regular on $\overline{\Cp}$ and vanishing at infinity admits a density satisfying Definition~\ref{def:laplace} would render Theorem~\ref{thm:hp} fully unconditional in Lean~4.
+\end{enumerate}
+
+\section{Scope and limitations}\label{sec:limits}
+
+For clarity we summarize the exact boundaries of what is proved and formalized:
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+\item All uniform bounds on $\rnk$ are restricted to the first two subdiagonals $k\in\{1,2\}$. For $k\ge3$, the monomial defect identity~\eqref{eq:defectid} and the nonnegativity condition $N-2(q-1)=2-k\ge0$ in Theorem~\ref{thm:rootpole}(ii) fail simultaneously, reflecting the classical loss of A-acceptability \cite{Ehle1973,WannerHairerNorsett1978}.
+\item Theorem~\ref{thm:main} is completely unconditional, but its constant $269/2$ is unoptimized.
+\item Theorem~\ref{thm:hp} in Lean~4 takes Definition~\ref{def:laplace} (\code{LaplaceRepresentation}) as an explicit hypothesis, and the partial-fraction identification~\eqref{eq:density} of $\norm{\rnk}_{\LM}$ with $\norm{g_{n,k}}_{L^1(0,\infty)}$ is classical and unformalized. No lower bound on $\norm{\rnk}_{\LM}$ is proved.
+\item Corollary~\ref{cor:operator} is a paper-level deduction combining Theorem~\ref{thm:main} with the $\BB$-functional calculus theorem of \cite{BattyGomilkoTomilov2021}; the operator calculus itself is not part of this formalization.
+\item All figures in Section~\ref{sec:stand} are uncertified numerical evaluations intended solely for illustration.
+\end{enumerate}
+
+\section{Provenance of the formal development}\label{sec:provenance}
+
+\begingroup\raggedright
+To keep this repository completely standalone, approximately fifty foundational declarations in Section~\ref{sec:basics} and the Besov norm definitions in Section~\ref{sec:besov} were adapted (with updated names and documentation) from the author's earlier repository \texttt{semigroup-pade-schauder-lean} (\texttt{SubdiagonalPadeWronskian.lean}, \texttt{SubdiagonalPadeAllOrders.lean}, and \texttt{AnalyticBesovCalculus.lean}): specifically, the Frobenius derivative/mixing lemmas (\code{derivative_padeTildeP}, \code{padeTildeP_mix}, \code{padeTildeP_diff}, \code{derivative_padeTildeQ}, \code{padeTildeQ_mix}, \code{padeTildeQ_diff}, \code{padeTildeP_telescope}), the Wronskian induction (\code{padeWronskianTilde} and its base/step lemmas, \code{pade_wronskian_tilde}, \code{pade_wronskian}), the divisibility lemma \code{X_pow_succ_dvd_of_wronskian}, the defect identities and imaginary-axis A-stability bounds (\code{padeDefect}, \code{padeDefect_dvd}, \code{padeDefect_first}, \code{padeDefect_second}, \code{imag_axis_first_subdiag}, \code{imag_axis_second_subdiag}, \code{first_subdiag_imag_axis_bound}, \code{second_subdiag_imag_axis_bound}), and the seven Besov space definitions and measurability lemmas (\code{rightHalfPlane}, \code{besovSupNorm}, \code{besovColSup}, \code{besovSeminorm}, \code{besovNorm}, \code{besovColSup_eq_iSup_rat}, \code{aestronglyMeasurable_besovColSup}).
+
+All remaining $259$ declarations---including the index-shift recurrences~\eqref{eq:shiftq}--\eqref{eq:shiftp}, Vieta's root sum, the Kummer $(F,D,G)$ system and hypergeometric positivity recursion, the Wronskian geometric-mean bound $\sup_{t\in\RR}\abs{\rnk'(it)}\le 3/2$, the entire skew-symmetric three-term root/pole enclosure, the homogenized Cayley maximum-modulus transfer, the reflected Blaschke and high-frequency half-plane estimates, Theorem~\ref{thm:main}, and Carlson's half-line inequality with the $O(n^{1/2})$ estimate---are newly developed for this work.\par\endgroup
+
+\appendix
+\section{Correspondence with the Lean~4 formalization}\label{app:lean}
+
+The formal library comprises five proof modules under \texttt{SubdiagonalPadeBesov/}, the root import file \texttt{SubdiagonalPadeBesov.lean}, and \texttt{AxiomAudit.lean}, totaling $309$ public declarations. Running \texttt{lake env lean AxiomAudit.lean} verifies via \verb|#print axioms| that every declaration depends solely on a subset of Lean's three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with no \texttt{sorry}, no custom axioms, and no \texttt{native\_decide} or compiler-trust primitives. Table~\ref{tab:lean} places all $309$ public declarations in exact one-to-one correspondence with the results of the text.
+
+Let us note the main structural conventions of the Lean formalization:
+\begingroup\raggedright
+\begin{itemize}[leftmargin=2.2em]
+\item Polynomials live in $\RR[X]$ and are evaluated at complex points via \verb|aeval|; thus $\abs{R(it)}^2$ is represented as $\norm{\mathrm{aeval}\,(I\cdot t)\,R}^2$ for $t\in\RR$. The rational approximant \code{padeRatio} is defined on all of $\CC$ using Lean's total division ($\xi/0=0$), with denominator non-vanishing proved explicitly wherever \code{padeRatio} is differentiated or bounded.
+\item Squared-modulus coefficients are defined algebraically as $c_m(R)=(-1)^m[z^{2m}](R(z)R(-z))$ (\code{absSqCoeff}), linked to $\abs{R(it)}^2$ by \code{normSq_aeval_I_mul_eq_sum} and abbreviated \code{qCoeff} for $\Qq$.
+\item Lemma~\ref{lem:threeterm} is formalized from the Frobenius relations via \code{padeTildeQ_three_term}, and Proposition~\ref{prop:reident} and Corollary~\ref{cor:zeta} work directly on the vector recurrence~\eqref{eq:vrecurrence} and sum $S_q$ (\code{skewVec_rec}, \code{skewRe_identity}) without introducing an explicit matrix type for~\eqref{eq:matrix}.
+\item Theorem~\ref{thm:kummerrec} (\code{absSqCoeff_padeP_rec}) is proved without division by forming the polynomial combination of the three relations~\eqref{eq:three}, so it holds unconditionally for all $l\in\NN$.
+\item Half-plane derivative transfer is factored through the predicate \code{ImagAxisToHalfPlane} in \texttt{StripDerivativeBound.lean} and discharged unconditionally in \texttt{ZeroPoleEnclosure.lean} (\code{imagAxisToHalfPlane_three_halves}, \code{abs_deriv_padeRatio_halfplane_le_uncond}).
+\item Theorem~\ref{thm:main} (proved as Theorem~\ref{thm:besovmain}) corresponds to \code{besovSupNorm_padeRatio_le_one}, \code{besovSeminorm_padeRatio_le} (together with proved integrability \code{integrableOn_besovColSup_padeRatio}), \code{besovNorm_padeRatio_le}, and the uniform existential bound \code{sup_besovNorm_subdiagonal_bounded}.
+\item Definition~\ref{def:laplace} is the five-field structure \code{LaplaceRepresentation}, Proposition~\ref{prop:l2} (\code{integral_normSq_padeRatio_imagAxis_le}, \code{integral_normSq_deriv_padeRatio_imagAxis_le}) bounds the Bochner integrals directly by majorizing against the integrable Cauchy kernel \code{integrable_cauchyMaj}, and Theorem~\ref{thm:hp} corresponds to \code{hillePhillips_upper_bound_sharp} ($\sqrt{72\pi}\,\sqrt n$) and \code{hillePhillips_upper_bound} ($16\sqrt n$).
+\end{itemize}\par
+\endgroup
+
+\begingroup
+\tiny
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}l@{}}
+\caption{Results of the paper and the corresponding Lean declarations.}\label{tab:lean}\\
+\toprule
+Result & Declarations\\
+\midrule
+\endfirsthead
+\toprule
+Result & Declarations\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\eqref{eq:defP}, \eqref{eq:defPQ} & \lean{SubdiagonalPadeBesov.padeCoeff}\\*
+ & \lean{SubdiagonalPadeBesov.padeTildeP}\\*
+ & \lean{SubdiagonalPadeBesov.padeTildeQ}\\
+ & \lean{SubdiagonalPadeBesov.padeP}\\*
+ & \lean{SubdiagonalPadeBesov.padeQ}\\*
+ & \lean{SubdiagonalPadeBesov.padePC}\\
+ & \lean{SubdiagonalPadeBesov.padeQC}\\*
+ & \lean{SubdiagonalPadeBesov.padeRatio}\\*
+ & \lean{SubdiagonalPadeBesov.wronskConst}\\
+\addlinespace[2pt]
+$P_{p,q}(0)=Q_{p,q}(0)=1$ & \lean{SubdiagonalPadeBesov.padeTildeP_coeff}\\*
+ & \lean{SubdiagonalPadeBesov.padeP_coeff}\\*
+ & \lean{SubdiagonalPadeBesov.padeP_coeff_zero}\\
+ & \lean{SubdiagonalPadeBesov.padeQ_coeff}\\*
+ & \lean{SubdiagonalPadeBesov.padeQ_coeff_zero}\\*
+ & \lean{SubdiagonalPadeBesov.padeP_eval_zero}\\
+ & \lean{SubdiagonalPadeBesov.padeQ_eval_zero}\\*
+ & \lean{SubdiagonalPadeBesov.padeQ_eq_comp}\\*
+ & \lean{SubdiagonalPadeBesov.padeQ_eval_eq}\\
+ & \lean{SubdiagonalPadeBesov.aeval_zero_padeQ}\\
+\addlinespace[2pt]
+\eqref{eq:lead} & \lean{SubdiagonalPadeBesov.padeP_coeff_top}\\*
+ & \lean{SubdiagonalPadeBesov.padeQ_coeff_top}\\*
+ & \lean{SubdiagonalPadeBesov.padeP_coeff_top_ne_zero}\\
+ & \lean{SubdiagonalPadeBesov.padeQ_coeff_top_ne_zero}\\*
+ & \lean{SubdiagonalPadeBesov.padeP_natDegree}\\*
+ & \lean{SubdiagonalPadeBesov.padeP_natDegree_le}\\
+ & \lean{SubdiagonalPadeBesov.padeQ_natDegree_le}\\
+\addlinespace[2pt]
+Lemma~\ref{lem:frobenius} & \lean{SubdiagonalPadeBesov.coeff_comp_neg_X}\\*
+ & \lean{SubdiagonalPadeBesov.natDegree_comp_neg_X_le}\\*
+ & \lean{SubdiagonalPadeBesov.coeff_X_mul_derivative}\\
+ & \lean{SubdiagonalPadeBesov.coeff_X_mul_padeTildeP}\\*
+ & \lean{SubdiagonalPadeBesov.padeTildeP_shift_q}\\*
+ & \lean{SubdiagonalPadeBesov.padeTildeP_shift_p}\\
+ & \lean{SubdiagonalPadeBesov.choose_succ_mul_nat}\\*
+ & \lean{SubdiagonalPadeBesov.choose_mix_nat}\\*
+ & \lean{SubdiagonalPadeBesov.choose_pascal_nat}\\
+ & \lean{SubdiagonalPadeBesov.derivative_padeTildeP_pos}\\*
+ & \lean{SubdiagonalPadeBesov.derivative_padeTildeP}\\*
+ & \lean{SubdiagonalPadeBesov.padeTildeP_zero}\\
+ & \lean{SubdiagonalPadeBesov.padeTildeP_mix_pos}\\*
+ & \lean{SubdiagonalPadeBesov.padeTildeP_mix}\\*
+ & \lean{SubdiagonalPadeBesov.padeTildeP_diff}\\
+ & \lean{SubdiagonalPadeBesov.derivative_padeTildeQ}\\*
+ & \lean{SubdiagonalPadeBesov.padeTildeQ_mix}\\*
+ & \lean{SubdiagonalPadeBesov.padeTildeQ_diff}\\
+ & \lean{SubdiagonalPadeBesov.padeTildeQ_q_zero}\\
+\addlinespace[2pt]
+Proposition~\ref{prop:rootsum} & \lean{SubdiagonalPadeBesov.padePC_coeff}\\*
+ & \lean{SubdiagonalPadeBesov.padePC_natDegree}\\*
+ & \lean{SubdiagonalPadeBesov.padePC_leadingCoeff}\\
+ & \lean{SubdiagonalPadeBesov.padeP_roots_sum}\\
+\addlinespace[2pt]
+Theorem~\ref{thm:wronskian} & \lean{SubdiagonalPadeBesov.padeTildeP_telescope}\\*
+ & \lean{SubdiagonalPadeBesov.padeWronskianTilde}\\*
+ & \lean{SubdiagonalPadeBesov.padeWronskianTilde_step_one}\\
+ & \lean{SubdiagonalPadeBesov.padeWronskianTilde_step_two}\\*
+ & \lean{SubdiagonalPadeBesov.padeWronskianTilde_rec}\\*
+ & \lean{SubdiagonalPadeBesov.padeWronskianTilde_q_zero}\\
+ & \lean{SubdiagonalPadeBesov.comp_neg_X_sign_pow}\\*
+ & \lean{SubdiagonalPadeBesov.padeWronskianTilde_p_zero}\\*
+ & \lean{SubdiagonalPadeBesov.pade_wronskian_tilde}\\
+ & \lean{SubdiagonalPadeBesov.pade_wronskian}\\*
+ & \lean{SubdiagonalPadeBesov.pade_wronskian_aeval}\\*
+ & \lean{SubdiagonalPadeBesov.deriv_padeRatio}\\
+ & \lean{SubdiagonalPadeBesov.deriv_padeRatio_add}\\
+\addlinespace[2pt]
+Lemma~\ref{lem:dvd} & \lean{SubdiagonalPadeBesov.X_pow_succ_dvd_of_wronskian}\\
+\addlinespace[2pt]
+Proposition~\ref{prop:defect} & \lean{SubdiagonalPadeBesov.padeDefect}\\*
+ & \lean{SubdiagonalPadeBesov.padeDefect_comp_neg}\\*
+ & \lean{SubdiagonalPadeBesov.padeDefect_coeff_odd}\\
+ & \lean{SubdiagonalPadeBesov.padeDefect_coeff_zero}\\*
+ & \lean{SubdiagonalPadeBesov.pade_wronskian_comp_neg}\\*
+ & \lean{SubdiagonalPadeBesov.padeDefect_wronskian}\\
+ & \lean{SubdiagonalPadeBesov.padeDefect_dvd}\\*
+ & \lean{SubdiagonalPadeBesov.padeDefect_coeff_le}\\*
+ & \lean{SubdiagonalPadeBesov.padeDefect_natDegree_le}\\
+ & \lean{SubdiagonalPadeBesov.padeDefect_coeff_gt}\\*
+ & \lean{SubdiagonalPadeBesov.padeDefect_coeff_top}\\*
+ & \lean{SubdiagonalPadeBesov.padeDefect_first}\\
+ & \lean{SubdiagonalPadeBesov.padeDefect_second}\\*
+ & \lean{SubdiagonalPadeBesov.norm_sq_sub_eq_aeval_defect}\\*
+ & \lean{SubdiagonalPadeBesov.aeval_I_mul_pow_even}\\
+ & \lean{SubdiagonalPadeBesov.imag_axis_first_subdiag}\\*
+ & \lean{SubdiagonalPadeBesov.imag_axis_second_subdiag}\\*
+ & \lean{SubdiagonalPadeBesov.ratio_norm_le_one_of}\\
+ & \lean{SubdiagonalPadeBesov.first_subdiag_imag_axis_bound}\\*
+ & \lean{SubdiagonalPadeBesov.second_subdiag_imag_axis_bound}\\*
+ & \lean{SubdiagonalPadeBesov.padeQ_ne_zero_of_gap}\\
+ & \lean{SubdiagonalPadeBesov.padeQ_first_ne_zero}\\*
+ & \lean{SubdiagonalPadeBesov.padeQ_second_ne_zero}\\
+\addlinespace[2pt]
+Corollary~\ref{cor:qcoeff} & \lean{SubdiagonalPadeBesov.absSqCoeff}\\*
+ & \lean{SubdiagonalPadeBesov.absSqPoly_comp_neg}\\*
+ & \lean{SubdiagonalPadeBesov.absSqPoly_coeff_odd}\\
+ & \lean{SubdiagonalPadeBesov.absSqPoly_natDegree_le}\\*
+ & \lean{SubdiagonalPadeBesov.sum_range_two_mul_of_odd_eq_zero}\\*
+ & \lean{SubdiagonalPadeBesov.normSq_aeval_I_mul_eq_aeval}\\
+ & \lean{SubdiagonalPadeBesov.normSq_aeval_I_mul_eq_sum}\\*
+ & \lean{SubdiagonalPadeBesov.absSqCoeff_top}\\*
+ & \lean{SubdiagonalPadeBesov.absSqCoeff_padeP_top}\\
+ & \lean{SubdiagonalPadeBesov.absSqCoeff_padeQ_top}\\*
+ & \lean{SubdiagonalPadeBesov.qCoeff}\\*
+ & \lean{SubdiagonalPadeBesov.qCoeff_expansion}\\
+ & \lean{SubdiagonalPadeBesov.absSqCoeff_padeQ_eq_padeP_first}\\*
+ & \lean{SubdiagonalPadeBesov.absSqCoeff_padeQ_eq_padeP_second}\\*
+ & \lean{SubdiagonalPadeBesov.absSqCoeff_padeQ_eq_padeP}\\
+ & \lean{SubdiagonalPadeBesov.absSqCoeff_padeQ_middle_eq_zero}\\*
+ & \lean{SubdiagonalPadeBesov.qCoeff_at_deg}\\*
+ & \lean{SubdiagonalPadeBesov.qCoeff_at_top}\\
+ & \lean{SubdiagonalPadeBesov.qCoeff_nonneg}\\*
+ & \lean{SubdiagonalPadeBesov.qCoeff_two_term_le}\\
+\addlinespace[2pt]
+Lemma~\ref{lem:kummer} & \lean{SubdiagonalPadeBesov.padeTildeP_kummer}\\*
+ & \lean{SubdiagonalPadeBesov.padeP_kummer}\\*
+ & \lean{SubdiagonalPadeBesov.padeMirror}\\
+ & \lean{SubdiagonalPadeBesov.derivative_padeMirror}\\*
+ & \lean{SubdiagonalPadeBesov.derivative2_padeMirror}\\*
+ & \lean{SubdiagonalPadeBesov.padeMirror_kummer}\\
+\addlinespace[2pt]
+Proposition~\ref{prop:fdg} & \lean{SubdiagonalPadeBesov.padeF}\\*
+ & \lean{SubdiagonalPadeBesov.padeD}\\*
+ & \lean{SubdiagonalPadeBesov.padeG}\\
+ & \lean{SubdiagonalPadeBesov.padeFDG_one}\\*
+ & \lean{SubdiagonalPadeBesov.padeFDG_two}\\*
+ & \lean{SubdiagonalPadeBesov.padeFDG_three}\\
+\addlinespace[2pt]
+Theorem~\ref{thm:kummerrec} & \lean{SubdiagonalPadeBesov.coeff_two_mul_poly}\\*
+ & \lean{SubdiagonalPadeBesov.coeff_derivative_derivative}\\*
+ & \lean{SubdiagonalPadeBesov.padeDCoeff}\\
+ & \lean{SubdiagonalPadeBesov.padeGCoeff}\\*
+ & \lean{SubdiagonalPadeBesov.absSqCoeff_padeP}\\*
+ & \lean{SubdiagonalPadeBesov.padeFDG_coeff_two}\\
+ & \lean{SubdiagonalPadeBesov.padeFDG_coeff_three}\\*
+ & \lean{SubdiagonalPadeBesov.padeFDG_coeff_one}\\*
+ & \lean{SubdiagonalPadeBesov.absSqCoeff_padeP_rec}\\
+ & \lean{SubdiagonalPadeBesov.absSqCoeff_padeP_zero}\\
+\addlinespace[2pt]
+Corollary~\ref{cor:cpos} & \lean{SubdiagonalPadeBesov.absSqCoeff_padeP_pos}\\*
+ & \lean{SubdiagonalPadeBesov.absSqCoeff_padeP_eq_zero_of_gt}\\*
+ & \lean{SubdiagonalPadeBesov.absSqCoeff_padeP_nonneg}\\
+\addlinespace[2pt]
+\eqref{eq:ratio}, Lemma~\ref{lem:ratiobd} & \lean{SubdiagonalPadeBesov.absSqCoeff_padeP_ratio}\\*
+ & \lean{SubdiagonalPadeBesov.ratio_numer_le}\\*
+ & \lean{SubdiagonalPadeBesov.absSqCoeff_padeP_ratio_le}\\
+\addlinespace[2pt]
+Lemma~\ref{lem:wgeom} & \lean{SubdiagonalPadeBesov.abs_wronskConst_eq_sqrt}\\*
+ & \lean{SubdiagonalPadeBesov.abs_wronskConst_eq_sqrt_qCoeff}\\
+\addlinespace[2pt]
+Theorem~\ref{thm:deriv32} & \lean{SubdiagonalPadeBesov.amgm_pow}\\*
+ & \lean{SubdiagonalPadeBesov.two_mul_abs_wronskConst_mul_le}\\*
+ & \lean{SubdiagonalPadeBesov.abs_deriv_padeRatio_imag_axis_le}\\
+\addlinespace[2pt]
+\eqref{eq:Mj}, Lemma~\ref{lem:threeterm} & \lean{SubdiagonalPadeBesov.skewM}\\*
+ & \lean{SubdiagonalPadeBesov.skewM_eq_tilde}\\*
+ & \lean{SubdiagonalPadeBesov.skewM_coeff}\\
+ & \lean{SubdiagonalPadeBesov.skewM_eq_sum}\\*
+ & \lean{SubdiagonalPadeBesov.skewM_natDegree_le}\\*
+ & \lean{SubdiagonalPadeBesov.skewM_coeff_self}\\
+ & \lean{SubdiagonalPadeBesov.skewM_monic}\\*
+ & \lean{SubdiagonalPadeBesov.skewM_zero}\\*
+ & \lean{SubdiagonalPadeBesov.padeTildeP_one}\\
+ & \lean{SubdiagonalPadeBesov.skewM_one}\\*
+ & \lean{SubdiagonalPadeBesov.padeTildeP_three_term}\\*
+ & \lean{SubdiagonalPadeBesov.padeTildeQ_three_term}\\
+ & \lean{SubdiagonalPadeBesov.skewM_rec}\\*
+ & \lean{SubdiagonalPadeBesov.skewM_rec_aeval}\\
+\addlinespace[2pt]
+\eqref{eq:vgamma}, Lemma~\ref{lem:vrec} & \lean{SubdiagonalPadeBesov.skewNormSq}\\*
+ & \lean{SubdiagonalPadeBesov.skewNorm}\\*
+ & \lean{SubdiagonalPadeBesov.skewNormSq_pos}\\
+ & \lean{SubdiagonalPadeBesov.skewNorm_pos}\\*
+ & \lean{SubdiagonalPadeBesov.skewNorm_ne_zero}\\*
+ & \lean{SubdiagonalPadeBesov.skewNorm_zero}\\
+ & \lean{SubdiagonalPadeBesov.skewNormSq_succ}\\*
+ & \lean{SubdiagonalPadeBesov.skewNorm_succ}\\*
+ & \lean{SubdiagonalPadeBesov.skewVec}\\
+ & \lean{SubdiagonalPadeBesov.skewVec_zero}\\*
+ & \lean{SubdiagonalPadeBesov.skewGamma}\\*
+ & \lean{SubdiagonalPadeBesov.skewGamma_nonneg}\\
+ & \lean{SubdiagonalPadeBesov.skewGamma_eq_zero_of_le}\\*
+ & \lean{SubdiagonalPadeBesov.skewGamma_zero}\\*
+ & \lean{SubdiagonalPadeBesov.skewGamma_le}\\
+ & \lean{SubdiagonalPadeBesov.skewVec_rec}\\
+\addlinespace[2pt]
+Proposition~\ref{prop:reident} & \lean{SubdiagonalPadeBesov.skewSum}\\*
+ & \lean{SubdiagonalPadeBesov.skewSum_ge_one}\\*
+ & \lean{SubdiagonalPadeBesov.skewSum_pos}\\
+ & \lean{SubdiagonalPadeBesov.skewRe_identity}\\
+\addlinespace[2pt]
+Corollary~\ref{cor:zeta} & \lean{SubdiagonalPadeBesov.skewRoot_re_le}\\*
+ & \lean{SubdiagonalPadeBesov.skewRoot_re_le_div}\\*
+ & \lean{SubdiagonalPadeBesov.skewRoot_re_neg}\\
+ & \lean{SubdiagonalPadeBesov.skewRoot_norm_le}\\
+\addlinespace[2pt]
+Theorem~\ref{thm:rootpole} & \lean{SubdiagonalPadeBesov.skewM_aeval_eq_zero}\\*
+ & \lean{SubdiagonalPadeBesov.padeQ_root_re_neg}\\*
+ & \lean{SubdiagonalPadeBesov.padeQ_ne_zero_of_re_nonneg}\\
+ & \lean{SubdiagonalPadeBesov.padeP_root_re_ge}\\*
+ & \lean{SubdiagonalPadeBesov.padeP_ne_zero_of_re_lt}\\*
+ & \lean{SubdiagonalPadeBesov.padeQ_root_norm_le}\\
+ & \lean{SubdiagonalPadeBesov.padeP_root_norm_le}\\
+\addlinespace[2pt]
+\eqref{eq:cayleyre} & \lean{SubdiagonalPadeBesov.cayley}\\*
+ & \lean{SubdiagonalPadeBesov.cayleyInv}\\*
+ & \lean{SubdiagonalPadeBesov.cayley_re}\\
+ & \lean{SubdiagonalPadeBesov.cayley_re_nonneg}\\*
+ & \lean{SubdiagonalPadeBesov.cayley_re_eq_zero}\\*
+ & \lean{SubdiagonalPadeBesov.add_one_ne_zero_of_re_pos}\\
+ & \lean{SubdiagonalPadeBesov.cayleyInv_norm_lt_one}\\*
+ & \lean{SubdiagonalPadeBesov.cayley_cayleyInv}\\*
+ & \lean{SubdiagonalPadeBesov.eq_I_mul_im_of_re_eq_zero}\\
+\addlinespace[2pt]
+Definition~\ref{def:mob}, Lemma~\ref{lem:mob} & \lean{SubdiagonalPadeBesov.mobiusP}\\*
+ & \lean{SubdiagonalPadeBesov.eval_mobiusP}\\*
+ & \lean{SubdiagonalPadeBesov.eval_mobiusP_one}\\
+ & \lean{SubdiagonalPadeBesov.eval_mobiusP_eq}\\
+\addlinespace[2pt]
+Theorem~\ref{thm:transfer} & \lean{SubdiagonalPadeBesov.mobiusQuot}\\*
+ & \lean{SubdiagonalPadeBesov.mobiusQuot_den_ne_zero}\\*
+ & \lean{SubdiagonalPadeBesov.mobiusQuot_eq}\\
+ & \lean{SubdiagonalPadeBesov.mobiusQuot_differentiableAt}\\*
+ & \lean{SubdiagonalPadeBesov.mobiusQuot_diffContOnCl}\\*
+ & \lean{SubdiagonalPadeBesov.norm_aeval_div_halfPlane_le}\\
+\addlinespace[2pt]
+Corollary~\ref{cor:hinfty} & \lean{SubdiagonalPadeBesov.norm_padeRatio_halfPlane_le_one}\\*
+ & \lean{SubdiagonalPadeBesov.padeDerivNum}\\*
+ & \lean{SubdiagonalPadeBesov.padeDerivDen}\\
+ & \lean{SubdiagonalPadeBesov.deriv_padeRatio_eq_ratio}\\*
+ & \lean{SubdiagonalPadeBesov.padeDerivNum_natDegree_le}\\*
+ & \lean{SubdiagonalPadeBesov.padeDerivNum_coeff_top}\\
+ & \lean{SubdiagonalPadeBesov.padeDerivDen_natDegree_le}\\*
+ & \lean{SubdiagonalPadeBesov.padeDerivDen_coeff_top_ne_zero}\\*
+ & \lean{SubdiagonalPadeBesov.padeDerivDisc}\\
+ & \lean{SubdiagonalPadeBesov.padeDerivDisc_den_ne_zero}\\*
+ & \lean{SubdiagonalPadeBesov.padeDerivDisc_eq_deriv}\\*
+ & \lean{SubdiagonalPadeBesov.padeDerivDisc_differentiableAt}\\
+ & \lean{SubdiagonalPadeBesov.padeDerivDisc_diffContOnCl}\\*
+ & \lean{SubdiagonalPadeBesov.ImagAxisToHalfPlane}\\*
+ & \lean{SubdiagonalPadeBesov.abs_deriv_padeRatio_halfplane_le}\\
+ & \lean{SubdiagonalPadeBesov.imagAxisToHalfPlane_of_nonneg}\\*
+ & \lean{SubdiagonalPadeBesov.imagAxisToHalfPlane_three_halves}\\*
+ & \lean{SubdiagonalPadeBesov.abs_deriv_padeRatio_halfplane_le_uncond}\\
+ & \lean{SubdiagonalPadeBesov.differentiableAt_padeRatio}\\*
+ & \lean{SubdiagonalPadeBesov.differentiableOn_padeRatio}\\
+\addlinespace[2pt]
+\eqref{eq:blid}, Lemma~\ref{lem:blaschke} & \lean{SubdiagonalPadeBesov.norm_sub_sq_eq_norm_add_conj_sq_sub}\\*
+ & \lean{SubdiagonalPadeBesov.norm_pos_of_re_pos}\\*
+ & \lean{SubdiagonalPadeBesov.norm_sub_le_mul_exp}\\
+ & \lean{SubdiagonalPadeBesov.norm_multiset_prod_map_congr}\\*
+ & \lean{SubdiagonalPadeBesov.norm_blaschke_multiset_le}\\
+\addlinespace[2pt]
+Proposition~\ref{prop:Pdecay} & \lean{SubdiagonalPadeBesov.padePRoots}\\*
+ & \lean{SubdiagonalPadeBesov.aeval_padeP_eq_prod_roots}\\*
+ & \lean{SubdiagonalPadeBesov.aeval_eq_zero_of_mem_padePRoots}\\
+ & \lean{SubdiagonalPadeBesov.multiset_sum_re}\\*
+ & \lean{SubdiagonalPadeBesov.padePRoots_sum_re}\\*
+ & \lean{SubdiagonalPadeBesov.padePRoots_re_nonneg}\\
+ & \lean{SubdiagonalPadeBesov.padePRoots_norm_le}\\*
+ & \lean{SubdiagonalPadeBesov.norm_aeval_padeP_le_mul_exp}\\
+\addlinespace[2pt]
+Lemma~\ref{lem:highfreq} & \lean{SubdiagonalPadeBesov.geom_sum_le_inv_one_sub}\\*
+ & \lean{SubdiagonalPadeBesov.absSqCoeff_padeP_geom}\\*
+ & \lean{SubdiagonalPadeBesov.normSq_aeval_padeP_imagAxis_high}\\
+\addlinespace[2pt]
+Proposition~\ref{prop:weightedaxis} & \lean{SubdiagonalPadeBesov.weighted_normSq_imagAxis_le}\\*
+ & \lean{SubdiagonalPadeBesov.padeAuxNum}\\*
+ & \lean{SubdiagonalPadeBesov.padeAuxNum_natDegree_le}\\
+ & \lean{SubdiagonalPadeBesov.aeval_padeAuxNum}\\*
+ & \lean{SubdiagonalPadeBesov.coeff_mul_of_natDegree_le}\\*
+ & \lean{SubdiagonalPadeBesov.padeAuxNum_coeff_first}\\
+ & \lean{SubdiagonalPadeBesov.padeAuxNum_coeff_second}\\*
+ & \lean{SubdiagonalPadeBesov.norm_div_le_of_sq_le}\\*
+ & \lean{SubdiagonalPadeBesov.norm_one_add_div_sq}\\
+ & \lean{SubdiagonalPadeBesov.norm_aeval_padeP_neg}\\*
+ & \lean{SubdiagonalPadeBesov.norm_padeAux_halfPlane_le}\\
+\addlinespace[2pt]
+Theorem~\ref{thm:weighted} & \lean{SubdiagonalPadeBesov.mul_exp_neg_le}\\*
+ & \lean{SubdiagonalPadeBesov.exp_neg_one_le_ten_div_27}\\*
+ & \lean{SubdiagonalPadeBesov.halfPlane_core}\\
+ & \lean{SubdiagonalPadeBesov.normSq_padeRatio_halfPlane_le}\\
+\addlinespace[2pt]
+Theorem~\ref{thm:tail} & \lean{SubdiagonalPadeBesov.sqrt_1080_le}\\*
+ & \lean{SubdiagonalPadeBesov.rpow_neg_three_halves}\\*
+ & \lean{SubdiagonalPadeBesov.norm_deriv_padeRatio_tail}\\
+\addlinespace[2pt]
+\eqref{eq:bnorm}, Lemma~\ref{lem:meas} & \lean{SubdiagonalPadeBesov.rightHalfPlane}\\*
+ & \lean{SubdiagonalPadeBesov.nonempty_rightHalfPlane}\\*
+ & \lean{SubdiagonalPadeBesov.isOpen_rightHalfPlane}\\
+ & \lean{SubdiagonalPadeBesov.mem_rightHalfPlane}\\*
+ & \lean{SubdiagonalPadeBesov.re_add_mul_I}\\*
+ & \lean{SubdiagonalPadeBesov.besovSupNorm}\\
+ & \lean{SubdiagonalPadeBesov.besovColSup}\\*
+ & \lean{SubdiagonalPadeBesov.besovSeminorm}\\*
+ & \lean{SubdiagonalPadeBesov.besovNorm}\\
+ & \lean{SubdiagonalPadeBesov.besovColSup_nonneg}\\*
+ & \lean{SubdiagonalPadeBesov.besovSupNorm_nonneg}\\*
+ & \lean{SubdiagonalPadeBesov.besovSeminorm_nonneg}\\
+ & \lean{SubdiagonalPadeBesov.besovColSup_eq_iSup_rat}\\*
+ & \lean{SubdiagonalPadeBesov.aestronglyMeasurable_besovColSup}\\*
+ & \lean{SubdiagonalPadeBesov.bddAbove_col_padeRatio}\\
+\addlinespace[2pt]
+Theorems~\ref{thm:main}, \ref{thm:besovmain} & \lean{SubdiagonalPadeBesov.besovMajorant}\\*
+ & \lean{SubdiagonalPadeBesov.besovMajorant_nonneg}\\*
+ & \lean{SubdiagonalPadeBesov.integrableOn_besovMajorant}\\
+ & \lean{SubdiagonalPadeBesov.integral_besovMajorant}\\*
+ & \lean{SubdiagonalPadeBesov.besovColSup_padeRatio_le_majorant}\\*
+ & \lean{SubdiagonalPadeBesov.integrableOn_besovColSup_padeRatio}\\
+ & \lean{SubdiagonalPadeBesov.besovSeminorm_padeRatio_le}\\*
+ & \lean{SubdiagonalPadeBesov.besovSupNorm_padeRatio_le_one}\\*
+ & \lean{SubdiagonalPadeBesov.besovNorm_padeRatio_le}\\
+ & \lean{SubdiagonalPadeBesov.sup_besovNorm_subdiagonal_bounded}\\
+\addlinespace[2pt]
+Theorem~\ref{thm:carlson} & \lean{SubdiagonalPadeBesov.sqrt_four}\\*
+ & \lean{SubdiagonalPadeBesov.le_two_mul_sqrt_of_forall}\\*
+ & \lean{SubdiagonalPadeBesov.integrableOn_cauchyWeight}\\
+ & \lean{SubdiagonalPadeBesov.integral_cauchyWeight}\\*
+ & \lean{SubdiagonalPadeBesov.carlson_pointwise}\\*
+ & \lean{SubdiagonalPadeBesov.carlson_two_param}\\
+ & \lean{SubdiagonalPadeBesov.carlson_optimise}\\*
+ & \lean{SubdiagonalPadeBesov.carlson_half_line}\\
+\addlinespace[2pt]
+Proposition~\ref{prop:l2} & \lean{SubdiagonalPadeBesov.cauchyMaj}\\*
+ & \lean{SubdiagonalPadeBesov.cauchyMaj_eq}\\*
+ & \lean{SubdiagonalPadeBesov.cauchyMaj_nonneg}\\
+ & \lean{SubdiagonalPadeBesov.integrable_cauchyMaj}\\*
+ & \lean{SubdiagonalPadeBesov.integral_cauchyMaj}\\*
+ & \lean{SubdiagonalPadeBesov.normSq_padeRatio_imagAxis_le}\\
+ & \lean{SubdiagonalPadeBesov.integral_normSq_padeRatio_imagAxis_le}\\*
+ & \lean{SubdiagonalPadeBesov.norm_padeRatio_imagAxis_decay}\\*
+ & \lean{SubdiagonalPadeBesov.wronskNumer_le}\\
+ & \lean{SubdiagonalPadeBesov.norm_wronskTerm_imagAxis_le}\\*
+ & \lean{SubdiagonalPadeBesov.norm_deriv_padeRatio_imagAxis_decay}\\*
+ & \lean{SubdiagonalPadeBesov.normSq_deriv_padeRatio_imagAxis_le}\\
+ & \lean{SubdiagonalPadeBesov.integral_normSq_deriv_padeRatio_imagAxis_le}\\
+\addlinespace[2pt]
+Definition~\ref{def:laplace}, Theorem~\ref{thm:hp} & \lean{SubdiagonalPadeBesov.LaplaceRepresentation}\\*
+ & \lean{SubdiagonalPadeBesov.laplaceL1Norm}\\*
+ & \lean{SubdiagonalPadeBesov.carlson_rescale}\\
+ & \lean{SubdiagonalPadeBesov.carlson_imagAxis}\\*
+ & \lean{SubdiagonalPadeBesov.hillePhillips_upper_bound_sharp}\\*
+ & \lean{SubdiagonalPadeBesov.hillePhillips_upper_bound}\\
+\end{longtable}
+\endgroup
+
+\noindent\textbf{Statements proved or discussed only in the text.} For completeness, the following paper-level remarks are not part of the Lean formalization:
+\begingroup\raggedright
+\begin{itemize}[leftmargin=2.2em]
+\item The classical Taylor order condition $P_{p,q}(z)-e^{-z}Q_{p,q}(z)=O(z^{p+q+1})$ and remainder constant in Section~\ref{sec:basics} (unused in the proofs).
+\item The alternative binomial check of Lemma~\ref{lem:threeterm}, the evenness remark for $D$ and $G$ in Proposition~\ref{prop:fdg} (the odd-coefficient vanishing of $F$ is formalized as \code{absSqPoly_coeff_odd}), the tridiagonal matrix interpretation~\eqref{eq:matrix}, and the companion-matrix Fujiwara comparison in Remark~\ref{rem:fujiwara}.
+\item Corollary~\ref{cor:operator} and the dilation invariance of $\norm\cdot_{\BB_0}$.
+\item The partial-fraction residue representation~\eqref{eq:density}, the satisfaction of Definition~\ref{def:laplace}(d)--(e) by $g_{n,k}$, and the discussion in Section~\ref{sec:nolower} of why $L^2/L^\infty$ bounds yield only $\Omega(1)$.
+\item The numerical tables and heuristic remarks in Sections~\ref{sec:stand} and~\ref{sec:open}, as well as the sharpness substitution $(n,k,s)=(1,2,1)$ in Lemma~\ref{lem:ratiobd}.
+\end{itemize}\par
+\endgroup
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+
+\end{document}

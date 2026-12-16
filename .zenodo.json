@@ -1,0 +1,27 @@
+{
+  "title": "Uniform Besov-algebra bounds for the first two subdiagonal Padé approximants of the exponential",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "access_right": "open",
+  "license": "Apache-2.0",
+  "creators": [
+    {
+      "name": "Serikov, Dmitry"
+    }
+  ],
+  "keywords": [
+    "Padé approximant",
+    "exponential function",
+    "analytic Besov algebra",
+    "functional calculus",
+    "operator semigroup",
+    "Blaschke product",
+    "maximum modulus principle",
+    "Chebyshev-like recurrence",
+    "Kummer equation",
+    "Carlson inequality",
+    "Lean 4",
+    "Mathlib"
+  ],
+  "description": "Paper and Lean 4 formalisation. For the k-th subdiagonal Pade approximant of the exponential with k = 1, 2 and every n at least 1, the norm in the analytic Besov algebra of Batty, Gomilko and Tomilov is at most 269/2, with no hypothesis of any kind; the supremum norm alone is at most 1. This answers, for the full norm, a question of Gomilko and Tomilov posed for the seminorm and the first subdiagonal. The proof rests on three facts about the zeros and poles obtained from one skew-symmetric three-term recurrence and no asymptotics, and on an exact recursion for the coefficients of the modulus squared of the numerator on the imaginary axis, read off from Kummer's equation. In the algebra of Laplace transforms of finite measures an upper bound of order the square root of n is proved, modulo an explicitly stated Plancherel bridge that is not formalised; no lower bound is proved and the sharp exponent is open. An axiom audit (AxiomAudit.lean, 309 declarations) checks that every audited declaration depends at most on propext, Classical.choice and Quot.sound, with no sorry and no native_decide."
+}

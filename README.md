@@ -1,5 +1,7 @@
 # Uniform Besov-Algebra Bounds for the First Two Subdiagonal Padé Approximants of the Exponential
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25460605.svg)](https://doi.org/10.5281/zenodo.25460605)
+
 Paper, Lean 4 formalisation, and deterministic numerical stand by Dmitry Serikov.
 
 ## Overview
@@ -17,7 +19,7 @@ In the smaller Hille–Phillips algebra $\mathcal{L}\mathcal{M}$ of Laplace tran
 
 ## Repository layout
 
-- `paper/subdiagonal_pade_besov_boundedness.pdf` (and `.tex`, `references.bib`): 26-page manuscript.
+- `paper/subdiagonal_pade_besov_boundedness.pdf` (and `.tex`, `references.bib`): 27-page manuscript.
 - `SubdiagonalPadeBesov/`: 5 Lean 4 proof modules imported by `SubdiagonalPadeBesov.lean` and audited by `AxiomAudit.lean` (309 public declarations).
 - `scripts/verify_subdiagonal_pade_besov.py`: deterministic arbitrary-precision (`mpmath`) and exact-rational verification script writing `scripts/subdiagonal_pade_besov_verification.json`.
 
